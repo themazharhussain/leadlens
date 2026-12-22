@@ -73,5 +73,5 @@ Every step deletes and recreates its own rows, so running it twice is safe.
 
 - **Rendering.** The App Router with client components that fetch from the API through TanStack Query. Pages poll while work is in progress, such as running jobs or businesses being analysed.
 - **URL state.** Filters, sorting and paging live in the query string (`useUrlState`), so views can be bookmarked and survive a reload.
-- **Design.** shadcn/ui components restyled with the portfolio tokens (see [BRANDING.md](BRANDING.md)).
+- **Design.** shadcn/ui components restyled with the LeadLens tokens (see [BRANDING.md](BRANDING.md)).
 - **States.** Every list has loading, empty and error states. When the API is down, pages say how to start it.

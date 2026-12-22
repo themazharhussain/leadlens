@@ -34,8 +34,6 @@ export const NAV = [
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
-export const PORTFOLIO_URL = "https://portfolio.mazherhussain.com/";
-
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`) || (href === "/analyses" && pathname.startsWith("/reports/"));
@@ -104,9 +102,6 @@ export function Footer() {
   return (
     <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-5 text-xs text-muted-foreground lg:px-10">
       <span>LeadLens · local prospecting workspace</span>
-      <a href={PORTFOLIO_URL} target="_blank" rel="noreferrer" className="font-medium text-brand-text-2 hover:text-primary">
-        Built by Mazhar Hussain ↗
-      </a>
     </footer>
   );
 }

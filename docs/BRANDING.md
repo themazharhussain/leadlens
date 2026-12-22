@@ -2,13 +2,11 @@
 
 ## Name
 
-The product is called **LeadLens**: it looks at a business through its website and finds the lead. The portfolio already lists a separate product called "LeadKite", so this one needed its own name.
+The product is called **LeadLens**: it looks at a business through its website and finds the lead.
 
-Every page footer, and every exported HTML report, carries a "Built by Mazhar Hussain" link to https://portfolio.mazherhussain.com/.
+## Tokens
 
-## Where the tokens come from
-
-The visual language follows the portfolio. I inspected the live site at https://portfolio.mazherhussain.com/ in a real browser, reading its computed styles, and confirmed the values against the portfolio repository (`design/tokens.css`, "Signal" tokens, dark only).
+LeadLens is dark only: near-black surfaces, white text and a single lime accent.
 
 | Token | Value | Use in LeadLens |
 | --- | --- | --- |
@@ -23,7 +21,7 @@ The visual language follows the portfolio. I inspected the live site at https://
 | Radii | pill 999px, card 16px, field 12px | Buttons are pills; cards are ~16px; inputs are 12px |
 | Type | Geist, plus Geist Mono for uppercase eyebrows | Loaded offline from the `geist` package |
 
-Headings use weight 800 with tight letter-spacing, as on the portfolio. Primary buttons are lime pills; outline buttons turn lime on hover.
+Headings use weight 800 with tight letter-spacing. Primary buttons are lime pills; outline buttons turn lime on hover.
 
 ## Implementation
 

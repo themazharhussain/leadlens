@@ -54,7 +54,7 @@ describe("outreach generation", () => {
     service: "I can rebuild it so it works on every device.",
     introduction: "I'm a full-stack developer who builds sites for small businesses.",
     callToAction: "Would a 15-minute call next week be useful?",
-    signOff: "Best,\nMazhar",
+    signOff: "Best,\nSam",
   };
   const { client, parse } = fakeClaude((params) => {
     const system = String(params.system);
@@ -87,7 +87,7 @@ describe("outreach generation", () => {
 
   it("composes the email body from the structured parts", () => {
     expect(composeEmail(outreach)).toBe(
-      "Hi there,\n\nI noticed your homepage doesn't adapt to phone screens.\n\nA responsive layout would make it easy to browse on mobile. I can rebuild it so it works on every device.\n\nI'm a full-stack developer who builds sites for small businesses.\n\nWould a 15-minute call next week be useful?\n\nBest,\nMazhar",
+      "Hi there,\n\nI noticed your homepage doesn't adapt to phone screens.\n\nA responsive layout would make it easy to browse on mobile. I can rebuild it so it works on every device.\n\nI'm a full-stack developer who builds sites for small businesses.\n\nWould a 15-minute call next week be useful?\n\nBest,\nSam",
     );
   });
 

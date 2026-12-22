@@ -131,6 +131,3 @@ leadlens/
 - [Local setup](docs/LOCAL_SETUP.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
----
-
-Built by [Mazhar Hussain](https://portfolio.mazherhussain.com/).

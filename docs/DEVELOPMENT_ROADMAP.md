@@ -11,7 +11,7 @@
 | 5 | Claude analysis with validated structured output, and the opportunity engine | Done (Claude not verified live) |
 | 6 | Backend lead scoring, qualified leads, persistent job queue with recovery, reports | Done |
 | 7 | Outreach generator: generate, regenerate, edit, copy, mark contacted | Done (Claude not verified live) |
-| 8 | Web app with portfolio branding, dashboard and charts, documentation | Done |
+| 8 | Web app with LeadLens branding, dashboard and charts, documentation | Done |
 
 ## Before relying on it with real data
 

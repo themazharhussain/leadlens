@@ -252,10 +252,9 @@ export const DEFAULT_SETTINGS: Settings = {
   scoringWeights: DEFAULT_SCORING_WEIGHTS,
   offeredServices: [...SERVICE_TYPES],
   agencyName: "",
-  senderName: "Mazhar Hussain",
-  agencyIntro:
-    "I'm a full-stack software engineer who builds websites, web apps and mobile apps for small and growing businesses.",
-  agencyWebsite: "https://portfolio.mazherhussain.com/",
+  senderName: "",
+  agencyIntro: "I build websites and web apps for small and growing businesses.",
+  agencyWebsite: "",
 };
 
 // ---------------------------------------------------------------- AI output contract

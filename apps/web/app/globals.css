@@ -3,14 +3,13 @@
 @import "shadcn/tailwind.css";
 
 /*
- * LeadLens design tokens.
- * Derived from https://portfolio.mazherhussain.com/ (see docs/BRANDING.md).
- * The product is dark only, like the portfolio, so there is no light theme.
+ * LeadLens design tokens (see docs/BRANDING.md).
+ * The product is dark only, so there is no light theme.
  */
 :root {
   color-scheme: dark;
 
-  /* Brand palette (portfolio "Signal" tokens) */
+  /* Brand palette */
   --brand-bg: #0a0a0a;
   --brand-bg-alt: #111111;
   --brand-surface: #161616;
@@ -147,7 +146,7 @@
 }
 
 @layer components {
-  /* Uppercase mono label, as used for eyebrows on the portfolio. */
+  /* Uppercase mono label, used for page eyebrows. */
   .eyebrow {
     @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase;
   }

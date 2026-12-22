@@ -6,7 +6,12 @@ import { env } from "./config/env.js";
 import { AppModule } from "./app.module.js";
 
 export async function createApp() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ["error", "warn", "log"] });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: ["error", "warn", "log"],
+    // Close open keep-alive connections (e.g. a LeadLens tab) on shutdown. Without this, a restart
+    // in watch mode waits for the browser to drop its connection and the API can stay down.
+    forceCloseConnections: true,
+  });
   app.enableCors({ origin: [env.webOrigin, "http://127.0.0.1:3000"], exposedHeaders: ["Content-Disposition", "X-Saved-To"] });
   app.useBodyParser("json", { limit: "6mb" });
   app.enableShutdownHooks();
