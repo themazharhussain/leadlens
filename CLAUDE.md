@@ -60,7 +60,10 @@ so these are not optional. If a change touches one of these areas, preserve the 
    re-resolve the host independently.
 3. **The hosted API trusts only `x-leadlens-key`.** The `requireAccessKey` middleware and the per-IP
    `rateLimit` guard the API when `API_ACCESS_KEY` is set. Don't add an auth path that bypasses them.
-   Keep the key comparison timing-safe. `/health` stays open for the platform.
+   Keep the key comparison hashed + timing-safe, and keep it checking every key in the list without
+   short-circuiting (`API_ACCESS_KEY` is comma-separated to allow zero-downtime rotation). `/health`
+   stays open for the platform. The key is the sole gate at the origin — pair it with Cloudflare
+   Authenticated Origin Pulls (mTLS) so Render only accepts traffic from Cloudflare.
 4. **The web proxy must not forward the viewer's session.** `proxy.ts` strips `cookie`, `authorization`
    and `cf-access-*` before calling the API. Don't reintroduce them.
 5. **Escape all user/site-derived text in generated HTML.** The report builder
