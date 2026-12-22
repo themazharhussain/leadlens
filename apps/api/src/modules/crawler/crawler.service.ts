@@ -288,7 +288,10 @@ export class CrawlerService {
         if (type === "document") state.documentErrors.set(url, `Blocked: ${reason}`);
         return route.abort("blockedbyclient");
       }
-      if (type === "document" && req.method() === "GET") {
+      // Every GET — documents and sub-resources alike — is fetched by our guarded client, which
+      // pins the socket to an address it has verified public. Letting Chromium fetch (route.continue)
+      // would re-resolve the host itself, leaving a DNS-rebinding window between guard.check and connect.
+      if (req.method() === "GET") {
         try {
           // One hop at a time: a 3xx is handed to the browser, whose next request comes back through here.
           const res = await safeRequest(url, {
@@ -298,7 +301,7 @@ export class CrawlerService {
             allowPrivate: this.guardOpts.allowPrivate,
             userAgent: req.headers()["user-agent"],
           });
-          state.documentBytes += res.raw.length;
+          if (type === "document") state.documentBytes += res.raw.length;
           const headers: Record<string, string> = {};
           for (const [k, v] of Object.entries(res.headers)) {
             if (v === undefined || HOP_BY_HOP.has(k)) continue;
@@ -306,10 +309,12 @@ export class CrawlerService {
           }
           return route.fulfill({ status: res.status, headers, body: res.raw });
         } catch (e) {
-          state.documentErrors.set(url, describeNetworkError(e));
+          if (type === "document") state.documentErrors.set(url, describeNetworkError(e));
           return route.abort("failed");
         }
       }
+      // Non-GET (e.g. an XHR POST): the host's addresses were just verified public by guard.check, and a
+      // cross-origin response is unreadable to the page under the same-origin policy, so continue is safe.
       return route.continue();
     });
     ctx.on("response", (res) => {

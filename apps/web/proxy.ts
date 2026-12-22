@@ -14,6 +14,11 @@ export function proxy(request: NextRequest) {
   const target = apiTarget(request.nextUrl.pathname, request.nextUrl.search, origin);
   if (!target) return NextResponse.json({ message: "Not found" }, { status: 404 });
   const headers = new Headers(request.headers);
+  // Don't leak the viewer's Cloudflare Access session (cookie / CF-Access-* / authorization) to the
+  // API: it authenticates at the Access edge, and the API trusts only x-leadlens-key.
+  for (const name of ["cookie", "authorization", "cf-access-jwt-assertion", "cf-access-authenticated-user-email"]) {
+    headers.delete(name);
+  }
   headers.set("x-leadlens-key", key);
   return NextResponse.rewrite(target, { request: { headers } });
 }
