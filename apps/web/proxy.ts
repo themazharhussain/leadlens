@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { apiTarget } from "@/lib/api-target";
 
 /**
  * In the deployed app the browser calls /api/* on the same site, and this proxy
@@ -10,8 +11,8 @@ export function proxy(request: NextRequest) {
   const key = process.env.API_ACCESS_KEY;
   if (!origin || !key) return NextResponse.next();
 
-  const { pathname, search } = request.nextUrl;
-  const target = new URL(pathname.slice("/api".length) + search, origin);
+  const target = apiTarget(request.nextUrl.pathname, request.nextUrl.search, origin);
+  if (!target) return NextResponse.json({ message: "Not found" }, { status: 404 });
   const headers = new Headers(request.headers);
   headers.set("x-leadlens-key", key);
   return NextResponse.rewrite(target, { request: { headers } });
