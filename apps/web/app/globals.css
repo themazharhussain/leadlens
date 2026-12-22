@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * LeadLens design tokens.
+ * Derived from https://portfolio.mazherhussain.com/ (see docs/BRANDING.md).
+ * The product is dark only, like the portfolio, so there is no light theme.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Brand palette (portfolio "Signal" tokens) */
+  --brand-bg: #0a0a0a;
+  --brand-bg-alt: #111111;
+  --brand-surface: #161616;
+  --brand-surface-2: #1c1c1c;
+  --brand-border: #242424;
+  --brand-text: #ffffff;
+  --brand-text-2: #c9c9c9;
+  --brand-muted: #9a9a9a;
+  --brand-accent: #c7fa3e;
+  --brand-accent-hover: #d9ff6a;
+  --brand-on-accent: #0a0a0a;
+  --brand-signal: #f5383e;
+
+  /* Status colours used for badges and severities (tuned for #0a0a0a) */
+  --status-good: #c7fa3e;
+  --status-info: #7cc4ff;
+  --status-warn: #ffb547;
+  --status-bad: #f5383e;
+
+  /* shadcn/ui semantic variables, mapped onto the brand palette */
+  --background: var(--brand-bg);
+  --foreground: var(--brand-text);
+  --card: var(--brand-bg-alt);
+  --card-foreground: var(--brand-text);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-text);
+  --primary: var(--brand-accent);
+  --primary-foreground: var(--brand-on-accent);
+  --secondary: var(--brand-surface);
+  --secondary-foreground: var(--brand-text);
+  --muted: var(--brand-surface);
+  --muted-foreground: var(--brand-muted);
+  --accent: var(--brand-surface-2);
+  --accent-foreground: var(--brand-text);
+  --destructive: var(--brand-signal);
+  --border: var(--brand-border);
+  --input: var(--brand-border);
+  --ring: var(--brand-accent);
+  --chart-1: #c7fa3e;
+  --chart-2: #7cc4ff;
+  --chart-3: #ffb547;
+  --chart-4: #c79bff;
+  --chart-5: #f5383e;
+  --radius: 0.75rem; /* 12px field radius; cards use radius-xl (~16px) */
+  --sidebar: var(--brand-bg);
+  --sidebar-foreground: var(--brand-text-2);
+  --sidebar-primary: var(--brand-accent);
+  --sidebar-primary-foreground: var(--brand-on-accent);
+  --sidebar-accent: var(--brand-surface);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--brand-border);
+  --sidebar-ring: var(--brand-accent);
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brand-text-2: var(--brand-text-2);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-good: var(--status-good);
+  --color-info: var(--status-info);
+  --color-warn: var(--status-warn);
+  --color-bad: var(--status-bad);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.34);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  label[for],
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--brand-accent);
+    color: var(--brand-on-accent);
+  }
+}
+
+@layer components {
+  /* Uppercase mono label, as used for eyebrows on the portfolio. */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase;
+  }
+}

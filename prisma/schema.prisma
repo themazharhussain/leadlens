@@ -1,0 +1,493 @@
+// LeadLens database schema (Neon PostgreSQL).
+// Screenshots and reports live on disk; only their paths and metadata are stored here.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../apps/api/src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- enums
+
+enum BusinessStatus {
+  NEW
+  DISCOVERED
+  PENDING_ANALYSIS
+  ANALYSING
+  ANALYSED
+  QUALIFIED
+  NOT_QUALIFIED
+  CONTACTED
+  CONVERTED
+  ARCHIVED
+}
+
+enum DiscoverySource {
+  HUNTER
+  GOOGLE_PLACES
+  MANUAL
+  CSV
+}
+
+enum AnalysisStatus {
+  PENDING
+  CRAWLING
+  ANALYSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum AiStatus {
+  NOT_RUN
+  SKIPPED
+  COMPLETED
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum JobType {
+  WEBSITE_ANALYSIS
+}
+
+enum IssueCategory {
+  DESIGN
+  TECHNICAL
+  MOBILE
+  PERFORMANCE
+  SEO
+  CONTENT
+  FUNCTIONALITY
+  SECURITY
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueSource {
+  RULE
+  AI
+}
+
+enum ServiceType {
+  WEBSITE_DEVELOPMENT
+  WEBSITE_REDESIGN
+  ECOMMERCE
+  CUSTOM_WEB_APP
+  CRM
+  AI_CHATBOT
+  CUSTOMER_PORTAL
+  COMMUNITY_PLATFORM
+  LEAD_GENERATION
+  BUSINESS_AUTOMATION
+  BOOKING_SYSTEM
+  WEBSITE_MAINTENANCE
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum LeadPriority {
+  HIGH
+  MEDIUM
+  LOW
+  NOT_QUALIFIED
+}
+
+enum ScreenshotKind {
+  DESKTOP
+  MOBILE
+  PAGE
+}
+
+enum OutreachStatus {
+  DRAFT
+  SAVED
+  CONTACTED
+}
+
+enum ApiProvider {
+  ANTHROPIC
+  HUNTER
+  GOOGLE_PLACES
+}
+
+// ---------------------------------------------------------------- businesses
+
+model Business {
+  id             String         @id @default(cuid())
+  name           String
+  /// Normalised registrable host (no scheme, no www). Unique when present.
+  domain         String?        @unique
+  /// Lower-cased name + city, used to catch duplicates of businesses without a domain.
+  nameKey        String
+  websiteUrl     String?
+  industry       String?
+  category       String?
+  country        String?
+  city           String?
+  location       String?
+  description    String?
+  email          String?
+  phone          String?
+  /// { linkedin?: string, facebook?: string, ... } URLs
+  socialProfiles Json?
+  sourceUrl      String?
+  status         BusinessStatus @default(NEW)
+  discoveredAt   DateTime       @default(now())
+  lastAnalysedAt DateTime?
+
+  // Denormalised from the latest LeadScore, for fast listing and sorting.
+  leadScore         Int?
+  leadPriority      LeadPriority?
+  latestAnalysisId  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sources       BusinessSource[]
+  websites      Website[]
+  analyses      WebsiteAnalysis[]
+  issues        WebsiteIssue[]
+  screenshots   Screenshot[]
+  opportunities Opportunity[]
+  leadScores    LeadScore[]
+  jobs          AnalysisJob[]
+  drafts        OutreachDraft[]
+  notes         BusinessNote[]
+
+  @@index([status])
+  @@index([nameKey])
+  @@index([industry])
+  @@index([country, city])
+  @@index([leadScore])
+  @@index([createdAt])
+}
+
+model BusinessSource {
+  id         String          @id @default(cuid())
+  businessId String
+  source     DiscoverySource
+  externalId String?
+  sourceUrl  String?
+  /// The search that produced this record (provider query parameters).
+  query      Json?
+  /// Raw provider payload, kept for traceability.
+  raw        Json?
+  createdAt  DateTime        @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@index([source])
+}
+
+model BusinessNote {
+  id         String   @id @default(cuid())
+  businessId String
+  body       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+}
+
+// ---------------------------------------------------------------- websites & analyses
+
+model Website {
+  id            String    @id @default(cuid())
+  businessId    String
+  url           String
+  domain        String
+  reachable     Boolean?
+  httpsEnabled  Boolean?
+  finalUrl      String?
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  business Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  analyses WebsiteAnalysis[]
+
+  @@unique([businessId, url])
+  @@index([domain])
+}
+
+/// One inspection run. Analyses are never overwritten, so history is preserved.
+model WebsiteAnalysis {
+  id           String         @id @default(cuid())
+  businessId   String
+  websiteId    String?
+  status       AnalysisStatus @default(PENDING)
+  /// Measurements and checks gathered by the crawler (performance, SSL, mobile, ...).
+  crawlSummary Json?
+  pagesCrawled Int            @default(0)
+  aiStatus     AiStatus       @default(NOT_RUN)
+  aiModel      String?
+  aiError      String?
+  /// Design / technical / mobile / functionality assessments from Claude.
+  aiAssessment Json?
+  error        String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  website       Website?       @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  pages         WebsitePage[]
+  issues        WebsiteIssue[]
+  screenshots   Screenshot[]
+  opportunities Opportunity[]
+  leadScore     LeadScore?
+  drafts        OutreachDraft[]
+  jobs          AnalysisJob[]
+
+  @@index([businessId, createdAt])
+  @@index([status])
+}
+
+model WebsitePage {
+  id              String   @id @default(cuid())
+  analysisId      String
+  url             String
+  depth           Int
+  httpStatus      Int?
+  title           String?
+  metaDescription String?
+  /// { h1: string[], h2: string[], h3: string[] }
+  headings        Json?
+  wordCount       Int      @default(0)
+  textExcerpt     String?
+  /// { internal: string[], external: string[] } (capped)
+  links           Json?
+  /// { total, missingAlt, broken: string[], samples: [...] }
+  images          Json?
+  /// { emails: string[], phones: string[], forms: number, socials: {...} }
+  contacts        Json?
+  /// Navigation items found in header/nav elements.
+  navigation      Json?
+  /// Feature signals (cart, booking widget, chat, login, ...).
+  signals         Json?
+  loadMs          Int?
+  createdAt       DateTime @default(now())
+
+  analysis    WebsiteAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  issues      WebsiteIssue[]
+  screenshots Screenshot[]
+
+  @@index([analysisId])
+}
+
+model Screenshot {
+  id         String         @id @default(cuid())
+  analysisId String
+  businessId String
+  pageId     String?
+  kind       ScreenshotKind
+  url        String
+  /// Path relative to STORAGE_DIR, e.g. screenshots/{businessId}/{analysisId}/desktop-home.jpg
+  filePath   String
+  width      Int
+  height     Int
+  bytes      Int
+  createdAt  DateTime       @default(now())
+
+  analysis WebsiteAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  business Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  page     WebsitePage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  issues   WebsiteIssue[]
+
+  @@index([analysisId])
+  @@index([businessId])
+}
+
+model WebsiteIssue {
+  id               String        @id @default(cuid())
+  analysisId       String
+  businessId       String
+  pageId           String?
+  screenshotId     String?
+  source           IssueSource
+  /// Stable rule identifier for RULE issues (e.g. "missing-meta-description").
+  code             String?
+  title            String
+  description      String
+  category         IssueCategory
+  severity         Severity
+  evidence         String
+  evidenceUrl      String?
+  recommendation   String
+  suggestedService ServiceType?
+  /// 0..1
+  confidence       Float
+  createdAt        DateTime      @default(now())
+
+  analysis   WebsiteAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  business   Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  page       WebsitePage?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  screenshot Screenshot?     @relation(fields: [screenshotId], references: [id], onDelete: SetNull)
+
+  @@index([analysisId])
+  @@index([businessId])
+  @@index([category, severity])
+}
+
+// ---------------------------------------------------------------- opportunities & scoring
+
+model Opportunity {
+  id         String      @id @default(cuid())
+  businessId String
+  analysisId String
+  service    ServiceType
+  problem    String
+  /// [{ issueId, title, evidence, evidenceUrl }]
+  evidence   Json
+  benefit    String
+  priority   Priority
+  /// 0..1
+  confidence Float
+  issueIds   String[]
+  createdAt  DateTime    @default(now())
+
+  business Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  analysis WebsiteAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@unique([analysisId, service])
+  @@index([businessId])
+  @@index([service])
+  @@index([priority])
+}
+
+model LeadScore {
+  id         String       @id @default(cuid())
+  businessId String
+  analysisId String       @unique
+  total      Int
+  priority   LeadPriority
+  /// [{ key, label, points, max, reasons: string[] }]
+  breakdown  Json
+  /// Weights used for this score (max points per criterion).
+  weights    Json
+  createdAt  DateTime     @default(now())
+
+  business Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  analysis WebsiteAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([priority])
+}
+
+// ---------------------------------------------------------------- jobs
+
+/// Persistent sequential job queue stored in PostgreSQL (no Redis).
+model AnalysisJob {
+  id              String    @id @default(cuid())
+  type            JobType
+  status          JobStatus @default(PENDING)
+  businessId      String?
+  analysisId      String?
+  payload         Json?
+  /// Last completed pipeline step; used to resume after a restart.
+  step            String?
+  progress        Int       @default(0)
+  progressMessage String?
+  attempts        Int       @default(0)
+  maxAttempts     Int       @default(3)
+  error           String?
+  /// Worker that holds the job, and its heartbeat. Stale heartbeats are recovered on start-up.
+  lockedBy        String?
+  heartbeatAt     DateTime?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  business Business?        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  analysis WebsiteAnalysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([businessId])
+}
+
+// ---------------------------------------------------------------- outreach
+
+model OutreachDraft {
+  id                String         @id @default(cuid())
+  businessId        String
+  analysisId        String?
+  subject           String
+  body              String
+  status            OutreachStatus @default(DRAFT)
+  model             String?
+  /// Findings the draft is based on.
+  issueIds          String[]
+  contactedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  business Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  analysis WebsiteAnalysis? @relation(fields: [analysisId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, createdAt])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------- system
+
+model ApiUsage {
+  id                  String      @id @default(cuid())
+  provider            ApiProvider
+  operation           String
+  model               String?
+  inputTokens         Int?
+  outputTokens        Int?
+  cacheReadTokens     Int?
+  cacheCreationTokens Int?
+  success             Boolean
+  error               String?
+  /// Not a foreign key: usage history survives business deletion.
+  businessId          String?
+  createdAt           DateTime    @default(now())
+
+  @@index([provider, createdAt])
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  type       String
+  message    String
+  /// Not a foreign key: the log survives business deletion.
+  businessId String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

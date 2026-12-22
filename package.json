@@ -1,0 +1,33 @@
+{
+  "name": "leadlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LeadLens: local AI website prospecting and lead generation platform",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm build:shared && concurrently -k -n shared,api,web -c gray,green,cyan \"pnpm --filter @leadlens/shared dev\" \"pnpm --filter @leadlens/api dev\" \"pnpm --filter @leadlens/web dev\"",
+    "dev:api": "pnpm build:shared && pnpm --filter @leadlens/api dev",
+    "dev:web": "pnpm build:shared && pnpm --filter @leadlens/web dev",
+    "build": "pnpm build:shared && pnpm db:generate && pnpm --filter @leadlens/api build && pnpm --filter @leadlens/web build",
+    "build:shared": "pnpm --filter @leadlens/shared build",
+    "start": "concurrently -k -n api,web \"pnpm --filter @leadlens/api start\" \"pnpm --filter @leadlens/web start\"",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:status": "prisma migrate status",
+    "db:studio": "prisma studio",
+    "db:local": "node scripts/local-postgres.mjs",
+    "typecheck": "pnpm build:shared && pnpm -r typecheck",
+    "test": "pnpm build:shared && pnpm db:generate && pnpm -r test",
+    "browsers:install": "pnpm --filter @leadlens/api exec playwright install chromium",
+    "postinstall": "prisma generate"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "prisma": "7.10.1",
+    "typescript": "^6.0.2"
+  }
+}
