@@ -10,6 +10,8 @@ allowBuilds:
   unrs-resolver: false
   embedded-postgres: true
   "@embedded-postgres/linux-x64": true
+  esbuild: true
+  workerd: true
 
 minimumReleaseAgeExclude:
   - "@anthropic-ai/sdk@1.24.0"

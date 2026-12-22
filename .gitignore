@@ -16,3 +16,6 @@ storage/reports/*
 .test-db/
 *.log
 .DS_Store
+
+.open-next
+.wrangler

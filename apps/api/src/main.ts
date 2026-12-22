@@ -4,6 +4,7 @@ import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { env } from "./config/env.js";
 import { AppModule } from "./app.module.js";
+import { requireAccessKey } from "./common/access-key.js";
 
 export async function createApp() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -13,6 +14,7 @@ export async function createApp() {
     forceCloseConnections: true,
   });
   app.enableCors({ origin: [env.webOrigin, "http://127.0.0.1:3000"], exposedHeaders: ["Content-Disposition", "X-Saved-To"] });
+  if (env.accessKey) app.use(requireAccessKey(env.accessKey));
   app.useBodyParser("json", { limit: "6mb" });
   app.enableShutdownHooks();
   app.disable("x-powered-by");

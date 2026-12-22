@@ -52,6 +52,13 @@ export const env = {
   get port() {
     return Number(str("API_PORT", "4000")) || 4000;
   },
+  /**
+   * When set (on the hosted API), every request except /health must carry this value in the
+   * x-leadlens-key header. Only the LeadLens web app, behind Cloudflare Access, knows it.
+   */
+  get accessKey() {
+    return str("API_ACCESS_KEY");
+  },
   get webOrigin() {
     return str("WEB_ORIGIN", "http://localhost:3000");
   },
