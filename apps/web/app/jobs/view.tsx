@@ -103,15 +103,15 @@ export function JobsView() {
               key={s}
               type="button"
               onClick={() => set({ status: status === s ? null : s })}
-              className={`rounded-xl border bg-card px-4 py-3 text-left hover:border-primary/60 ${status === s ? "border-primary" : "border-border"}`}
+              className={`rounded-[16px] border bg-card px-4 py-3 text-left hover:border-primary/60 ${status === s ? "border-primary" : "border-transparent"}`}
             >
               <div className="eyebrow">{humanize(s)}</div>
-              <div className="mt-1 text-2xl font-extrabold tabular-nums">{q.counts[s] ?? 0}</div>
+              <div className="mt-1 text-2xl font-light tabular-nums">{q.counts[s] ?? 0}</div>
             </button>
           ))}
         </div>
       )}
-      {q?.paused && <p className="mb-4 rounded-xl border border-warn/30 bg-warn/5 px-4 py-3 text-sm text-warn">The queue is paused. Queued jobs wait until you resume it.</p>}
+      {q?.paused && <p className="mb-4 rounded-[16px] border border-warn/30 bg-warn/5 px-4 py-3 text-sm text-warn">The queue is paused. Queued jobs wait until you resume it.</p>}
 
       <div className="mb-4">
         <FilterSelect label="Status" value={status} onChange={(v) => set({ status: v })} options={JOB_STATUSES.map((s) => ({ value: s, label: humanize(s) }))} />
@@ -127,7 +127,7 @@ export function JobsView() {
         <>
           <ul className="space-y-2">
             {list.data.items.map((j) => (
-              <li key={j.id} className="rounded-xl border border-border bg-card p-4">
+              <li key={j.id} className="rounded-[22px] bg-card p-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <JobStatusBadge status={j.status} />
                   <div className="min-w-0 flex-1">

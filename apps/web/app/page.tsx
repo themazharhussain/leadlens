@@ -91,9 +91,9 @@ function DashboardBody({ d }: { d: DashboardStats }) {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {LEAD_PRIORITIES.map((p) => (
-          <Link key={p} href={`/leads?priority=${p}${p === "NOT_QUALIFIED" ? "&qualifiedOnly=false" : ""}`} className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4 hover:border-primary/60">
+          <Link key={p} href={`/leads?priority=${p}${p === "NOT_QUALIFIED" ? "&qualifiedOnly=false" : ""}`} className="flex items-center justify-between rounded-2xl bg-card px-5 py-4 hover:bg-secondary">
             <span className="text-sm text-brand-text-2">{LEAD_PRIORITY_LABELS[p]}</span>
-            <span className="font-mono text-xl font-bold tabular-nums">{formatNumber(d.leads[p])}</span>
+            <span className="font-mono text-xl tabular-nums">{formatNumber(d.leads[p])}</span>
           </Link>
         ))}
       </div>
@@ -125,7 +125,7 @@ function DashboardBody({ d }: { d: DashboardStats }) {
         </ChartCard>
         <Card>
           <CardHeader>
-            <CardTitle className="text-[15px] font-bold">Pipeline by status</CardTitle>
+            <CardTitle className="text-lg font-medium">Pipeline by status</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="divide-y divide-border">
@@ -145,7 +145,7 @@ function DashboardBody({ d }: { d: DashboardStats }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[15px] font-bold"><Activity className="size-4 text-muted-foreground" /> Recent activity</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-lg font-medium"><Activity className="size-4 text-muted-foreground" /> Recent activity</CardTitle>
           </CardHeader>
           <CardContent>
             {d.recentActivity.length === 0 ? (
@@ -168,7 +168,7 @@ function DashboardBody({ d }: { d: DashboardStats }) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[15px] font-bold"><Globe className="size-4 text-muted-foreground" /> API usage (all time)</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-lg font-medium"><Globe className="size-4 text-muted-foreground" /> API usage (all time)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {d.apiUsage.length === 0 && <p className="text-muted-foreground">No paid API calls recorded yet.</p>}

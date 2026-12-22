@@ -6,29 +6,29 @@ The product is called **LeadLens**: it looks at a business through its website a
 
 ## Tokens
 
-LeadLens is dark only: near-black surfaces, white text and a single lime accent.
+LeadLens is dark only: black page, soft charcoal cards, white actions and a teal tag colour.
 
 | Token | Value | Use in LeadLens |
 | --- | --- | --- |
-| bg | `#0a0a0a` | Page background |
-| bg-alt | `#111111` | Cards, tables |
-| surface | `#161616` | Popovers, inputs, muted fills |
-| border | `#242424` | 1px borders on cards, inputs, dividers |
-| text / text-2 / muted | `#ffffff` / `#c9c9c9` / `#9a9a9a` | Primary, secondary and tertiary text |
-| accent | `#c7fa3e` (hover `#d9ff6a`) | Primary buttons, active nav icon, logo, focus ring |
-| on-accent | `#0a0a0a` | Text on lime |
-| signal | `#f5383e` | Destructive actions, errors, high severity |
-| Radii | pill 999px, card 16px, field 12px | Buttons are pills; cards are ~16px; inputs are 12px |
-| Type | Geist, plus Geist Mono for uppercase eyebrows | Loaded offline from the `geist` package |
+| bg | `#000000` | Page background |
+| bg-alt | `#1c1d1e` | Cards, sidebar, tables |
+| surface | `#242628` | Popovers, inputs, muted fills |
+| border | `#2f3235` | Dividers and inputs |
+| text / text-2 / muted | `#ffffff` / `#c8ccd0` / `#9aa0a5` | Primary, secondary and tertiary text |
+| accent | `#ffffff` (hover `#e4e6e8`) | Primary buttons, logo, focus ring |
+| on-accent | `#111111` | Text on white |
+| teal | `#5fd0e0` | Tags, active nav icon, qualified count |
+| signal | `#ff6b72` | Destructive actions, errors, high severity |
+| Radii | card 22px, field and button 10px, tag 5px | |
+| Type | Hanken Grotesk, plus DM Mono for tags | Loaded offline from the `@fontsource` packages |
 
-Headings use weight 800 with tight letter-spacing. Primary buttons are lime pills; outline buttons turn lime on hover.
+Headings use light weights. Page titles sit on a soft grey rounded panel (`.hero-panel`).
 
 ## Implementation
 
-- `apps/web/app/globals.css` defines the brand palette as `--brand-*` variables and maps the shadcn/ui variables (`--background`, `--primary`, `--border`…) onto them. Every component therefore inherits the brand without per-component colours.
-- The status colours used by badges (good, info, warn, bad) were added for a dark background and are kept apart from the accent.
-- `components/ui/button.tsx` and `card.tsx` (shadcn) were adjusted for pill buttons and `#242424` card borders.
+- `apps/web/app/globals.css` defines the brand palette as `--brand-*` variables and maps the shadcn/ui variables onto them, so components inherit it.
+- The status colours used by badges (good, info, warn, bad) are kept apart from the accent.
 
 ## Charts
 
-Chart marks use a darker step of the lime, `#86ad22`, and failures use `#c2373e`. The brand lime `#c7fa3e` is too light for chart marks on a dark surface. Both colours were checked with a palette validator against the `#111111` card surface for lightness band, colour-blind separation and contrast, and all checks pass. Every chart has a table view, and legend text uses text colours rather than series colours.
+Chart marks use a deeper step of the teal, `#0b9db8`, and failures use `#d4505a`. Both were checked with a palette validator against the `#1c1d1e` card surface. Every chart has a table view, and legend text uses text colours rather than series colours.

@@ -34,7 +34,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <Toaster
         theme="dark"
         position="bottom-right"
-        toastOptions={{ style: { background: "#161616", border: "1px solid #242424", color: "#fff" } }}
+        toastOptions={{ style: { background: "#242628", border: "1px solid #2f3235", color: "#fff" } }}
       />
     </QueryClientProvider>
   );

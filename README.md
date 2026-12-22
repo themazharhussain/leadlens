@@ -23,9 +23,11 @@ It runs on your own machine. There are no user accounts, nothing is deployed, an
 
 ## Screenshots
 
+These show sample data: made-up "Example" businesses analysed against the small test website in `apps/api/test`, with no API keys set, so they use the automated checks only.
+
 | Business detail | Report |
 | --- | --- |
-| ![Business detail with AI summary, opportunities and lead score](docs/screenshots/business.jpg) | ![13-section website and opportunity report](docs/screenshots/report.jpg) |
+| ![Business detail with opportunities, problems found and lead score](docs/screenshots/business.jpg) | ![13-section website and opportunity report](docs/screenshots/report.jpg) |
 
 | All businesses | Opportunities |
 | --- | --- |
@@ -33,7 +35,7 @@ It runs on your own machine. There are no user accounts, nothing is deployed, an
 
 | Qualified leads | Discover |
 | --- | --- |
-| ![Qualified leads ranked by score](docs/screenshots/leads.jpg) | ![Discover businesses with Hunter](docs/screenshots/discover.jpg) |
+| ![Qualified leads ranked by score](docs/screenshots/leads.jpg) | ![Discover businesses with Google Maps or Hunter](docs/screenshots/discover.jpg) |
 
 | Job queue | Settings |
 | --- | --- |
@@ -111,9 +113,9 @@ leadlens/
 ## Status
 
 **Verified:**
-- **Tests:** API 105/105 (unit tests, plus integration tests against a real embedded PostgreSQL and a real Chromium crawling a local fixture site), shared 25/25, web 8/8. Claude and Hunter are mocked in tests, so running them costs nothing.
+- **Tests:** API 115/115 (unit tests, plus integration tests against a real embedded PostgreSQL and a real Chromium crawling a local fixture site), shared 25/25, web 10/10. Claude and Hunter are mocked in tests, so running them costs nothing.
 - **Live services:** run against a Neon database and a Neon Object Storage bucket, with live Claude (Haiku 5.5) analyses and outreach drafts and live Hunter searches.
-- **In the browser:** every page and button was tested by hand at desktop and mobile widths: discovery and import, bulk actions, analyses, reports and exports, outreach drafts, the job queue and settings.
+- **In the browser:** every page and button was tested by hand at desktop and mobile widths before the current restyle: discovery and import, bulk actions, analyses, reports and exports, outreach drafts, the job queue and settings. After the restyle, the pages were checked again at both widths.
 
 **Known limits:**
 - Some sites block automated browsers. LeadLens then marks the analysis as *blocked* and gives no score, rather than guessing.

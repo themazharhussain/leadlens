@@ -7,7 +7,7 @@ export function ScoreBreakdown({ score }: { score: LeadScoreRecord }) {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <div className="text-5xl font-extrabold tracking-tight tabular-nums">
+          <div className="text-5xl font-light tracking-tight tabular-nums">
             {score.total}
             <span className="text-lg font-semibold text-muted-foreground">/100</span>
           </div>
