@@ -11,7 +11,6 @@
   "routes": [{ "pattern": "leadlens.libaslo.com", "custom_domain": true }],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "leadlens-web" }]
   // API_ORIGIN and API_ACCESS_KEY are Worker secrets, set with "wrangler secret put".
-  // Deploys automatically on every push to main (Cloudflare Workers Builds) when apps/web,
-  // packages/shared or the root package files change (see Settings > Build > watch paths).
+  // Deploys automatically on every push to main (Cloudflare Workers Builds).
   // "pnpm deploy" from apps/web is the manual fallback.
 }
