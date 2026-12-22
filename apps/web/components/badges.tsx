@@ -25,7 +25,7 @@ const TONES: Record<Tone, string> = {
 
 export function Pill({ tone = "neutral", className, children, title }: { tone?: Tone; className?: string; children: React.ReactNode; title?: string }) {
   return (
-    <span title={title} className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap", TONES[tone], className)}>
+    <span title={title} className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-[5px] border px-2 font-mono text-[11px] font-medium whitespace-nowrap", TONES[tone], className)}>
       {children}
     </span>
   );

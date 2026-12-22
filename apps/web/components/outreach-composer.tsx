@@ -118,7 +118,7 @@ export function DraftEditor({ draft, showBusiness }: { draft: OutreachDraftRecor
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+    <div className="space-y-3 rounded-[22px] bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {showBusiness && draft.business && <span className="text-sm font-semibold text-foreground">{draft.business.name}</span>}

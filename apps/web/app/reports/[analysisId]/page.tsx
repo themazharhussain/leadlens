@@ -73,9 +73,9 @@ export default function ReportPage() {
         </div>
       </div>
 
-      <header className="mb-8 rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <header className="mb-8 rounded-[22px] bg-card p-6 sm:p-8">
         <p className="eyebrow mb-3">Website & opportunity report</p>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{b.name}</h1>
+        <h1 className="text-3xl font-light tracking-tight sm:text-4xl">{b.name}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Analysed {formatDateTime(a.completedAt)} · report generated {formatDateTime(generatedAt)}
           {a.aiModel && a.aiStatus === "COMPLETED" ? ` · AI review by ${a.aiModel}` : " · automated checks only"}
@@ -88,7 +88,7 @@ export default function ReportPage() {
         {a.aiAssessment?.summary && <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-brand-text-2">{a.aiAssessment.summary}</p>}
         <nav className="mt-6 flex flex-wrap gap-1.5 print:hidden" aria-label="Report sections">
           {SECTIONS.map((s, i) => (
-            <a key={s} href={`#s${i + 1}`} className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:border-primary hover:text-primary">
+            <a key={s} href={`#s${i + 1}`} className="rounded-[5px] border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:border-primary hover:text-primary">
               {i + 1}. {s}
             </a>
           ))}
@@ -238,7 +238,7 @@ function assessmentFor(i: IssueRecord): "design" | "technical" | "mobile" | "fun
 
 function Section({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <section id={`s${n}`} className="scroll-mt-20 rounded-2xl border border-border bg-card p-6 break-inside-avoid">
+    <section id={`s${n}`} className="scroll-mt-20 rounded-[22px] bg-card p-6 break-inside-avoid">
       <h2 className="mb-4 flex items-center gap-3 text-lg font-bold">
         <span className="grid size-7 place-items-center rounded-full bg-primary font-mono text-xs font-bold text-primary-foreground">{n}</span>
         {SECTIONS[n - 1]}
@@ -308,7 +308,7 @@ function Assessment({ text, issues, aiStatus }: { text?: string; issues: IssueRe
         <ul className="flex flex-wrap gap-2">
           {issues.map((i) => (
             <li key={i.id}>
-              <a href={`#issue-${i.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-0.5 text-xs text-brand-text-2 hover:border-primary">
+              <a href={`#issue-${i.id}`} className="inline-flex items-center gap-1.5 rounded-[5px] border border-border px-2.5 py-0.5 text-xs text-brand-text-2 hover:border-primary">
                 <span className={i.severity === "HIGH" || i.severity === "CRITICAL" ? "text-bad" : i.severity === "MEDIUM" ? "text-warn" : "text-muted-foreground"}>●</span> {i.title}
               </a>
             </li>

@@ -8,21 +8,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { EmptyState } from "@/components/states";
 
 /**
- * Chart colours, validated for the #111111 card surface with the dataviz palette validator
- * (lightness band, CVD separation, contrast). The brand lime #c7fa3e is too light for chart
- * marks on dark, so marks use a darker step of the same hue.
+ * Chart colours, checked with the dataviz palette validator against the #1c1d1e card surface
+ * (lightness band, chroma, CVD separation, contrast). Marks use a deeper step of the brand teal.
  */
 export const CHART = {
-  series: "#86ad22",
-  failed: "#c2373e",
-  grid: "#242424",
-  axis: "#9a9a9a",
-  surface: "#111111",
+  series: "#0b9db8",
+  failed: "#d4505a",
+  grid: "#2f3235",
+  axis: "#9aa0a5",
+  surface: "#1c1d1e",
 };
 
 const tooltipStyle = {
-  contentStyle: { background: "#161616", border: "1px solid #242424", borderRadius: 10, fontSize: 12, color: "#fff" },
-  labelStyle: { color: "#c9c9c9", marginBottom: 4 },
+  contentStyle: { background: "#242628", border: "1px solid #2f3235", borderRadius: 10, fontSize: 12, color: "#fff" },
+  labelStyle: { color: "#c8ccd0", marginBottom: 4 },
   itemStyle: { color: "#fff", padding: 0 },
   cursor: { fill: "rgba(255,255,255,0.04)" },
 };
@@ -33,7 +32,7 @@ export function ChartCard({ title, description, table, children, empty }: { titl
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-3">
         <div>
-          <CardTitle className="text-[15px] font-bold">{title}</CardTitle>
+          <CardTitle className="text-lg font-medium">{title}</CardTitle>
           {description && <CardDescription className="mt-0.5 text-xs">{description}</CardDescription>}
         </div>
         {!empty && (
@@ -77,9 +76,9 @@ export function HBarChart({ data, valueLabel }: { data: { label: string; value: 
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 28, bottom: 0, left: 0 }} barCategoryGap={6}>
           <CartesianGrid horizontal={false} stroke={CHART.grid} />
           <XAxis type="number" allowDecimals={false} tick={{ fill: CHART.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="label" width={150} tick={{ fill: "#c9c9c9", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis type="category" dataKey="label" width={150} tick={{ fill: "#c8ccd0", fontSize: 12 }} axisLine={false} tickLine={false} />
           <Tooltip {...tooltipStyle} formatter={(v) => [v, valueLabel]} />
-          <Bar isAnimationActive={false} dataKey="value" name={valueLabel} fill={CHART.series} radius={[0, 4, 4, 0]} maxBarSize={16} label={{ position: "right", fill: "#c9c9c9", fontSize: 11 }} />
+          <Bar isAnimationActive={false} dataKey="value" name={valueLabel} fill={CHART.series} radius={[0, 4, 4, 0]} maxBarSize={16} label={{ position: "right", fill: "#c8ccd0", fontSize: 11 }} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -98,7 +97,7 @@ export function AnalysesPerDayChart({ data }: { data: { date: string; completed:
           <XAxis dataKey="label" tick={{ fill: CHART.axis, fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={16} />
           <YAxis allowDecimals={false} tick={{ fill: CHART.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
           <Tooltip {...tooltipStyle} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={(value) => <span style={{ color: "#c9c9c9" }}>{value}</span>} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} formatter={(value) => <span style={{ color: "#c8ccd0" }}>{value}</span>} />
           <Bar isAnimationActive={false} dataKey="completed" name="Completed" stackId="a" fill={CHART.series} stroke={CHART.surface} strokeWidth={2} maxBarSize={22} />
           <Bar isAnimationActive={false} dataKey="failed" name="Failed" stackId="a" fill={CHART.failed} stroke={CHART.surface} strokeWidth={2} radius={[4, 4, 0, 0]} maxBarSize={22} />
         </BarChart>

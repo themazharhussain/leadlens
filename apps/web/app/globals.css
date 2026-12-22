@@ -10,24 +10,25 @@
   color-scheme: dark;
 
   /* Brand palette */
-  --brand-bg: #0a0a0a;
-  --brand-bg-alt: #111111;
-  --brand-surface: #161616;
-  --brand-surface-2: #1c1c1c;
-  --brand-border: #242424;
+  --brand-bg: #000000;
+  --brand-bg-alt: #1c1d1e;
+  --brand-surface: #242628;
+  --brand-surface-2: #2d3032;
+  --brand-border: #2f3235;
   --brand-text: #ffffff;
-  --brand-text-2: #c9c9c9;
-  --brand-muted: #9a9a9a;
-  --brand-accent: #c7fa3e;
-  --brand-accent-hover: #d9ff6a;
-  --brand-on-accent: #0a0a0a;
-  --brand-signal: #f5383e;
+  --brand-text-2: #c8ccd0;
+  --brand-muted: #9aa0a5;
+  --brand-accent: #ffffff;
+  --brand-accent-hover: #e4e6e8;
+  --brand-on-accent: #111111;
+  --brand-signal: #ff6b72;
+  --brand-teal: #5fd0e0;
 
   /* Status colours used for badges and severities (tuned for #0a0a0a) */
-  --status-good: #c7fa3e;
+  --status-good: #7dffa0;
   --status-info: #7cc4ff;
   --status-warn: #ffb547;
-  --status-bad: #f5383e;
+  --status-bad: #ff6b72;
 
   /* shadcn/ui semantic variables, mapped onto the brand palette */
   --background: var(--brand-bg);
@@ -48,12 +49,12 @@
   --border: var(--brand-border);
   --input: var(--brand-border);
   --ring: var(--brand-accent);
-  --chart-1: #c7fa3e;
+  --chart-1: #5fd0e0;
   --chart-2: #7cc4ff;
   --chart-3: #ffb547;
   --chart-4: #c79bff;
-  --chart-5: #f5383e;
-  --radius: 0.75rem; /* 12px field radius; cards use radius-xl (~16px) */
+  --chart-5: #ff6b72;
+  --radius: 0.625rem; /* 10px field radius; cards use 22px */
   --sidebar: var(--brand-bg);
   --sidebar-foreground: var(--brand-text-2);
   --sidebar-primary: var(--brand-accent);
@@ -69,9 +70,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
+  --font-heading: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -103,6 +104,7 @@
   --color-card: var(--card);
   --color-brand-text-2: var(--brand-text-2);
   --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-teal: var(--brand-teal);
   --color-good: var(--status-good);
   --color-info: var(--status-info);
   --color-warn: var(--status-warn);
@@ -129,7 +131,8 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -146,8 +149,14 @@
 }
 
 @layer components {
-  /* Uppercase mono label, used for page eyebrows. */
+  /* Small mono tag with a teal tint, used above page titles and on stats. */
   .eyebrow {
-    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase;
+    @apply inline-block rounded-[5px] border border-teal/25 bg-teal/10 px-2 py-0.5 font-mono text-[11px] text-teal;
+  }
+  /* The soft grey panel behind page titles. */
+  .hero-panel {
+    border-radius: 26px;
+    background: radial-gradient(90% 140% at 50% -20%, #a9aeb2 0, #6f757a 45%, #43484c 100%);
+    color: #fff;
   }
 }

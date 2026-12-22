@@ -41,13 +41,11 @@ function isActive(pathname: string, href: string) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 text-[17px] font-extrabold tracking-tight", className)} aria-label="LeadLens home">
-      <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground">
-        <ScanSearch className="size-4" strokeWidth={2.5} />
+    <Link href="/" className={cn("flex items-center gap-2.5 text-lg font-semibold tracking-tight", className)} aria-label="LeadLens home">
+      <span className="grid size-8 place-items-center rounded-lg bg-white text-[#111]">
+        <ScanSearch className="size-4.5" strokeWidth={2.25} />
       </span>
-      <span>
-        Lead<span className="text-primary">Lens</span>
-      </span>
+      LeadLens
     </Link>
   );
 }
@@ -67,11 +65,11 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-brand-text-2 transition-colors hover:bg-accent hover:text-foreground",
-              on && "bg-accent text-foreground",
+              "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-black/60 hover:text-foreground",
+              on && "bg-black text-foreground",
             )}
           >
-            <Icon className={cn("size-4 text-muted-foreground group-hover:text-foreground", on && "text-primary group-hover:text-primary")} />
+            <Icon className={cn("size-4 text-muted-foreground group-hover:text-foreground", on && "text-teal group-hover:text-teal")} />
             <span className="flex-1">{label}</span>
             {href === "/jobs" && active > 0 && (
               <span className="rounded-full bg-primary px-1.5 font-mono text-[10px] font-bold leading-4 text-primary-foreground" title={`${active} active job(s)`}>
@@ -100,7 +98,7 @@ function ApiStatus() {
 
 export function Footer() {
   return (
-    <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-5 text-xs text-muted-foreground lg:px-10">
+    <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 px-6 py-5 text-xs text-muted-foreground lg:px-10">
       <span>LeadLens · local prospecting workspace</span>
     </footer>
   );
@@ -113,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-sidebar lg:flex">
+      <aside className="sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col rounded-[22px] bg-card lg:flex">
         <div className="px-5 pt-6 pb-5">
           <Logo />
         </div>
@@ -133,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
         </header>
         <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent side="left" className="w-72 bg-background p-0">
+          <SheetContent side="left" className="w-72 bg-card p-0">
             <SheetTitle className="sr-only">Navigation</SheetTitle>
             <div className="px-5 pt-6 pb-5">
               <Logo />

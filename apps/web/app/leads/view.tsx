@@ -202,7 +202,7 @@ export function LeadsView() {
         )
       ) : (
         <>
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="overflow-hidden rounded-[22px] bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

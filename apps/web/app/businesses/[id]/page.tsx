@@ -114,7 +114,7 @@ export default function BusinessPage() {
         <ArrowLeft className="size-4" /> All businesses
       </Link>
 
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="hero-panel mb-7 flex flex-col gap-5 px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <StatusBadge status={b.status} />
@@ -122,8 +122,8 @@ export default function BusinessPage() {
               <Pill key={s}>{DISCOVERY_SOURCE_LABELS[s]}</Pill>
             ))}
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{b.name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="text-3xl font-light sm:text-[42px] sm:leading-tight">{b.name}</h1>
+          <p className="mt-1.5 text-sm text-white/85">
             {[b.industry, b.category].filter(Boolean).join(" · ") || "No industry set"} · added {formatDate(b.createdAt)}
           </p>
         </div>
@@ -187,7 +187,7 @@ export default function BusinessPage() {
               {b.analyses.length === 0 ? (
                 <EmptyState title="No analyses yet" />
               ) : (
-                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                <ul className="divide-y divide-border overflow-hidden rounded-[22px] bg-card">
                   {b.analyses.map((x) => (
                     <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
                       <div>
@@ -270,7 +270,7 @@ export default function BusinessPage() {
               {b.socialProfiles && Object.keys(b.socialProfiles).length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {Object.entries(b.socialProfiles).map(([k, url]) => (
-                    <a key={k} href={url} target="_blank" rel="noreferrer noopener" className="rounded-full border border-border px-2.5 py-0.5 text-xs capitalize hover:border-primary hover:text-primary">{k}</a>
+                    <a key={k} href={url} target="_blank" rel="noreferrer noopener" className="rounded-[5px] border border-border px-2.5 py-0.5 text-xs capitalize hover:border-primary hover:text-primary">{k}</a>
                   ))}
                 </div>
               )}
@@ -310,7 +310,7 @@ function LatestAnalysis({ a }: { a: AnalysisDetail }) {
   const issues = [...a.issues].sort((x, y) => ["CRITICAL", "HIGH", "MEDIUM", "LOW"].indexOf(x.severity) - ["CRITICAL", "HIGH", "MEDIUM", "LOW"].indexOf(y.severity));
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-card p-4 text-sm">
         <div className="text-brand-text-2">
           Analysed {timeAgo(a.completedAt)} · {a.pagesCrawled} pages · {a.issues.length} problems · {a.opportunities.length} opportunities
           {a.aiStatus === "SKIPPED" && <span className="text-muted-foreground"> · rule-based checks only (AI skipped)</span>}
@@ -331,7 +331,7 @@ function LatestAnalysis({ a }: { a: AnalysisDetail }) {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {a.opportunities.map((o) => (
-              <div key={o.id} className="rounded-xl border border-border bg-card p-4">
+              <div key={o.id} className="rounded-[22px] bg-card p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <ServiceBadge service={o.service} />
                   <PriorityBadge priority={o.priority} />
@@ -351,7 +351,7 @@ function LatestAnalysis({ a }: { a: AnalysisDetail }) {
         ) : (
           <ul className="space-y-2">
             {issues.slice(0, 8).map((i) => (
-              <li key={i.id} className="rounded-xl border border-border bg-card p-4">
+              <li key={i.id} className="rounded-[22px] bg-card p-4">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <SeverityBadge severity={i.severity} />
                   <span className="text-sm font-semibold">{i.title}</span>
@@ -408,7 +408,7 @@ function Notes({ business }: { business: BusinessDetail }) {
       ) : (
         <ul className="space-y-2">
           {business.notes.map((n) => (
-            <li key={n.id} className="group rounded-xl border border-border bg-card p-4">
+            <li key={n.id} className="group rounded-[22px] bg-card p-4">
               <p className="text-sm whitespace-pre-wrap">{n.body}</p>
               <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>{formatDateTime(n.createdAt)}</span>
@@ -434,7 +434,7 @@ function CrawlNotice({ a }: { a: AnalysisDetail }) {
     );
   }
   if (!s.robotsAllowed) {
-    return <p className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">The site&apos;s robots.txt asks not to be crawled, so it wasn&apos;t inspected.</p>;
+    return <p className="rounded-[22px] bg-card px-4 py-3 text-sm text-muted-foreground">The site&apos;s robots.txt asks not to be crawled, so it wasn&apos;t inspected.</p>;
   }
   if (!s.reachable && s.error) {
     return <p className="rounded-xl border border-bad/30 bg-bad/5 px-4 py-3 text-sm text-bad">The website could not be loaded: {s.error}</p>;

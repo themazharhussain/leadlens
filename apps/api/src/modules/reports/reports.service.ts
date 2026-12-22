@@ -106,15 +106,15 @@ export class ReportsService {
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Website report · ${esc(b.name)}</title>
 <style>
-:root{--bg:#0a0a0a;--surface:#111;--border:#242424;--text:#fff;--text2:#c9c9c9;--muted:#9a9a9a;--accent:#c7fa3e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Geist,system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:920px;margin:0 auto;padding:48px 24px}h1{font-size:34px;letter-spacing:-.03em;margin:8px 0 4px}
+:root{--bg:#000;--surface:#1c1d1e;--border:#2f3235;--text:#fff;--text2:#c8ccd0;--muted:#9aa0a5;--accent:#5fd0e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 'Hanken Grotesk',system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:920px;margin:0 auto;padding:48px 24px}h1{font-weight:300;font-size:40px;letter-spacing:-.015em;margin:8px 0 4px}
 .eyebrow{font:12px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 h2{font-size:18px;margin:0 0 12px;display:flex;gap:10px;align-items:center}h2 span{font:12px ui-monospace,monospace;color:var(--muted)}
-section{border:1px solid var(--border);background:var(--surface);border-radius:16px;padding:20px 22px;margin:16px 0}
+section{border:1px solid var(--border);background:var(--surface);border-radius:22px;padding:20px 22px;margin:16px 0}
 p,li{color:var(--text2)}.muted{color:var(--muted)}a{color:var(--accent)}dl{display:grid;grid-template-columns:180px 1fr;gap:6px 16px;margin:0}dt{color:var(--muted)}dd{margin:0}
-.issue{border-top:1px solid var(--border);padding:12px 0}.issue:first-of-type{border-top:0}.tag{display:inline-block;font-size:12px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-right:6px;color:var(--text2)}
-.score{font-size:44px;font-weight:800;letter-spacing:-.03em}.bar{height:6px;background:#1c1c1c;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.issue{border-top:1px solid var(--border);padding:12px 0}.issue:first-of-type{border-top:0}.tag{display:inline-block;font-size:12px;border:1px solid var(--border);border-radius:5px;padding:1px 8px;margin-right:6px;color:var(--text2)}
+.score{font-size:52px;font-weight:300;letter-spacing:-.03em}.bar{height:6px;background:#2d3032;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 figure{margin:0 0 16px}img{max-width:100%;border:1px solid var(--border);border-radius:10px}figcaption{font-size:12px;color:var(--muted)}
 footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
 @media print{body{background:#fff;color:#000}section{background:#fff;border-color:#ddd}p,li,dd{color:#222}}

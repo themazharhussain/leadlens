@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 export function EmptyState({ icon: Icon = Inbox, title, description, action, className }: { icon?: typeof Inbox; title: string; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-14 text-center", className)}>
+    <div className={cn("flex flex-col items-center justify-center rounded-[22px] bg-card px-6 py-14 text-center", className)}>
       <span className="mb-4 grid size-11 place-items-center rounded-full bg-muted text-muted-foreground">
         <Icon className="size-5" />
       </span>
@@ -23,7 +23,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
 export function ErrorState({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
   const offline = error instanceof ApiError && error.offline;
   return (
-    <div role="alert" className={cn("flex flex-col items-center justify-center rounded-xl border border-bad/30 bg-bad/5 px-6 py-12 text-center", className)}>
+    <div role="alert" className={cn("flex flex-col items-center justify-center rounded-[22px] border border-bad/30 bg-bad/5 px-6 py-12 text-center", className)}>
       <span className="mb-4 grid size-11 place-items-center rounded-full bg-bad/10 text-bad">
         {offline ? <PlugZap className="size-5" /> : <AlertTriangle className="size-5" />}
       </span>

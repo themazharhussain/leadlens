@@ -85,7 +85,7 @@ export function OpportunitiesView() {
               type="button"
               onClick={() => set({ service: s.service })}
               className={cn(
-                "rounded-full border border-border px-3 py-1 text-xs text-brand-text-2 hover:border-primary hover:text-primary",
+                "rounded-[5px] border border-border px-3 py-1 text-xs text-brand-text-2 hover:border-primary hover:text-primary",
               )}
             >
               {SERVICE_LABELS[s.service]}{" "}
@@ -131,7 +131,7 @@ export function OpportunitiesView() {
             {list.data.items.map((o) => (
               <article
                 key={o.id}
-                className="flex flex-col rounded-xl border border-border bg-card p-5"
+                className="flex flex-col rounded-[22px] bg-card p-5"
               >
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <ServiceBadge service={o.service} />
