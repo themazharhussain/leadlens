@@ -95,6 +95,32 @@ describe("database and businesses API", () => {
     expect(await ctx.prisma.business.count()).toBe(3);
   });
 
+  it("lists contact details and filters by how a business can be reached", async () => {
+    await request(ctx.server)
+      .post("/businesses")
+      .send({ name: "Phone Only Plumbing", phone: "+44 113 496 0000", sourceUrl: "https://maps.google.com/?cid=1", socialProfiles: { facebook: "https://facebook.com/phoneonly" } })
+      .expect(201);
+    await request(ctx.server).post("/businesses").send({ name: "Email Bakery", email: "hello@emailbakery.example" }).expect(201);
+    await request(ctx.server).post("/businesses").send({ name: "Silent Shop" }).expect(201);
+
+    const all = await request(ctx.server).get("/businesses").query({ sort: "name", order: "asc" }).expect(200);
+    expect(all.body.items[1]).toMatchObject({
+      name: "Phone Only Plumbing",
+      phone: "+44 113 496 0000",
+      sourceUrl: "https://maps.google.com/?cid=1",
+      socialProfiles: { facebook: "https://facebook.com/phoneonly" },
+    });
+    const names = async (query: Record<string, string>) => (await request(ctx.server).get("/businesses").query(query).expect(200)).body.items.map((b: { name: string }) => b.name);
+    expect(await names({ contact: "phone" })).toEqual(["Phone Only Plumbing"]);
+    expect(await names({ contact: "email" })).toEqual(["Email Bakery"]);
+    expect(await names({ contact: "none" })).toEqual(["Silent Shop"]);
+    expect(await names({ q: "496 0000" })).toEqual(["Phone Only Plumbing"]);
+
+    const csv = await request(ctx.server).get("/businesses/export.csv").expect(200);
+    expect(csv.text.split("\n")[0]).toContain("source url");
+    expect(csv.text).toContain("https://maps.google.com/?cid=1");
+  });
+
   it("imports and exports CSV, skipping duplicates and bad rows", async () => {
     await request(ctx.server).post("/businesses").send({ name: "Existing", websiteUrl: "existing.example" }).expect(201);
     const csv = [

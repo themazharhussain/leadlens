@@ -14,7 +14,11 @@ import type { FetchLike } from "./hunter.client.js";
 export const GOOGLE_PLACES_FETCH = Symbol("GOOGLE_PLACES_FETCH");
 
 const ENDPOINT = "https://places.googleapis.com/v1/places:searchText";
+const DETAILS_ENDPOINT = "https://places.googleapis.com/v1/places/";
 const BILLED_OPERATION = "places.searchText";
+const DETAILS_OPERATION = "places.details";
+/** Both count against LeadLens's monthly limit. */
+const BILLED_OPERATIONS = [BILLED_OPERATION, DETAILS_OPERATION];
 
 /** The fields a search asks for. Keep this short: every field can raise the price tier. */
 export const SEARCH_FIELD_MASK = [
@@ -88,11 +92,30 @@ export class GooglePlacesClient {
   /** Billable searches sent this calendar month (UTC). */
   async usedThisMonth(now = new Date()) {
     const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-    return this.prisma.apiUsage.count({ where: { provider: "GOOGLE_PLACES", operation: BILLED_OPERATION, createdAt: { gte: start } } });
+    return this.prisma.apiUsage.count({ where: { provider: "GOOGLE_PLACES", operation: { in: BILLED_OPERATIONS }, createdAt: { gte: start } } });
   }
 
   /** One page (up to 20 places) of a Text Search. Counts against the monthly limit. */
   async searchText(body: TextSearchBody): Promise<{ places: GooglePlace[]; nextPageToken?: string }> {
+    await this.ensureAllowance();
+    const res = await this.request<{ places?: GooglePlace[]; nextPageToken?: string }>(ENDPOINT, "POST", body, SEARCH_FIELD_MASK, BILLED_OPERATION);
+    return { places: res.places ?? [], nextPageToken: res.nextPageToken };
+  }
+
+  /** Current rating, review count, phone and Maps link for one place (Place Details). Counts against the monthly limit. */
+  async placeDetails(placeId: string): Promise<GooglePlace> {
+    if (!/^[A-Za-z0-9_-]{1,300}$/.test(placeId)) throw new GooglePlacesError("That isn't a Google place ID.", 400);
+    await this.ensureAllowance();
+    return this.request<GooglePlace>(
+      DETAILS_ENDPOINT + placeId,
+      "GET",
+      null,
+      "id,rating,userRatingCount,nationalPhoneNumber,internationalPhoneNumber,googleMapsUri,businessStatus",
+      DETAILS_OPERATION,
+    );
+  }
+
+  private async ensureAllowance() {
     const used = await this.usedThisMonth();
     if (used >= this.monthlyLimit()) {
       throw new GooglePlacesError(
@@ -101,8 +124,6 @@ export class GooglePlacesClient {
         true,
       );
     }
-    const res = await this.request<{ places?: GooglePlace[]; nextPageToken?: string }>(body, SEARCH_FIELD_MASK, BILLED_OPERATION);
-    return { places: res.places ?? [], nextPageToken: res.nextPageToken };
   }
 
   /**
@@ -110,23 +131,23 @@ export class GooglePlacesClient {
    * so this does not count against the monthly limit.
    */
   async testKey() {
-    await this.request({ textQuery: "cafe", pageSize: 1 }, "places.id", "places.searchText.idsOnly");
+    await this.request(ENDPOINT, "POST", { textQuery: "cafe", pageSize: 1 }, "places.id", "places.searchText.idsOnly");
   }
 
-  private async request<T>(body: TextSearchBody, fieldMask: string, operation: string): Promise<T> {
+  private async request<T>(url: string, method: "GET" | "POST", body: TextSearchBody | null, fieldMask: string, operation: string): Promise<T> {
     if (!this.isConfigured()) throw new GooglePlacesError("Google Places is not configured. Add GOOGLE_PLACES_API_KEY to .env.", 400);
     const doFetch: FetchLike = this.fetchImpl ?? ((i, init) => fetch(i, init));
     let res: Response;
     try {
-      res = await doFetch(ENDPOINT, {
-        method: "POST",
+      res = await doFetch(url, {
+        method,
         headers: {
           "X-Goog-Api-Key": env.googlePlacesApiKey,
           "X-Goog-FieldMask": fieldMask,
-          "content-type": "application/json",
+          ...(body ? { "content-type": "application/json" } : {}),
           accept: "application/json",
         },
-        body: JSON.stringify(body),
+        body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(20000),
       });
     } catch (e) {

@@ -7,7 +7,8 @@ import {
   type IntegrationStatus,
   DISCOVERY_SOURCE_LABELS,
 } from "@leadlens/shared";
-import { ArrowLeft, ExternalLink, FileText, Globe, Mail, MapPin, Pencil, Phone, ScanSearch, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Globe, Mail, MapPin, Pencil, Phone, RefreshCw, ScanSearch, Star, Trash2 } from "lucide-react";
+import { GoogleRating } from "@/components/contact-links";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -81,6 +82,15 @@ export default function BusinessPage() {
     onSuccess: () => {
       toast.success("Analysis deleted");
       for (const k of ["business", "businesses", "analyses", "analysis", "leads", "opportunities", "dashboard"]) qc.invalidateQueries({ queryKey: [k] });
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  const refreshGoogle = useMutation({
+    mutationFn: () => api.post<{ rating: number | null; reviewCount: number | null; closedPermanently: boolean }>(`/discovery/google-places/refresh/${id}`),
+    onSuccess: (r) => {
+      toast.success(r.closedPermanently ? "Updated. Google now lists this business as permanently closed." : r.rating != null ? `Updated: rated ${r.rating.toFixed(1)} on Google` : "Updated. Google has no rating for it yet.");
+      for (const k of ["business", "businesses", "discovery"]) qc.invalidateQueries({ queryKey: [k] });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -223,7 +233,22 @@ export default function BusinessPage() {
 
         <aside className="space-y-6">
           <Card>
-            <CardHeader><CardTitle className="text-[15px] font-bold">Contact & details</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2 text-[15px] font-bold">
+                Contact & details
+                {b.sources.includes("GOOGLE_PLACES") && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={() => refreshGoogle.mutate()}
+                    disabled={refreshGoogle.isPending}
+                    title="Fetches the current rating, and a phone number if missing, from Google Maps. Uses 1 of this month's Google searches."
+                  >
+                    {refreshGoogle.isPending ? <Spinner /> : <RefreshCw />} Refresh from Google
+                  </Button>
+                )}
+              </CardTitle>
+            </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <Detail icon={<Globe />} label="Website">
                 {b.websiteUrl ? (
@@ -237,6 +262,11 @@ export default function BusinessPage() {
               <Detail icon={<Mail />} label="Email">{b.email ? <a href={`mailto:${b.email}`} className="break-all hover:text-primary">{b.email}</a> : "—"}</Detail>
               <Detail icon={<Phone />} label="Phone">{b.phone ? <a href={`tel:${b.phone}`} className="hover:text-primary">{b.phone}</a> : "—"}</Detail>
               <Detail icon={<MapPin />} label="Location">{formatLocation(b) || "—"}</Detail>
+              {b.googleRating != null && (
+                <Detail icon={<Star />} label="Google rating">
+                  <GoogleRating rating={b.googleRating} reviewCount={b.googleReviewCount} mapsUrl={b.sourceUrl} />
+                </Detail>
+              )}
               {b.socialProfiles && Object.keys(b.socialProfiles).length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   {Object.entries(b.socialProfiles).map(([k, url]) => (

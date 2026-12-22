@@ -52,6 +52,9 @@ export const businessCreateSchema = z.object({
   phone: optionalText(60),
   socialProfiles: socialProfilesSchema.nullish(),
   sourceUrl: optionalText(1000),
+  /** Google Maps rating (1-5) and review count, set by Google Places discovery. */
+  googleRating: z.number().min(0).max(5).nullish(),
+  googleReviewCount: z.number().int().min(0).nullish(),
 });
 export type BusinessCreateInput = z.input<typeof businessCreateSchema>;
 export type BusinessCreate = z.output<typeof businessCreateSchema>;
@@ -78,6 +81,8 @@ export const businessListQuerySchema = z.object({
   country: z.string().trim().max(80).optional(),
   city: z.string().trim().max(120).optional(),
   hasWebsite: z.enum(["yes", "no"]).optional(),
+  /** email: has an email · phone: has a phone · none: neither. */
+  contact: z.enum(["email", "phone", "none"]).optional(),
   minScore: z.coerce.number().int().min(0).max(100).optional(),
   qualifiedOnly: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
   sort: z.enum(BUSINESS_SORT_FIELDS).default("createdAt"),

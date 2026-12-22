@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post } from "@nestjs/common";
 import { type DiscoverySearch, discoveryImportSchema, discoverySearchSchema } from "@leadlens/shared";
 import type { z } from "zod";
 import { ZodPipe } from "../../common/zod.pipe.js";
@@ -21,5 +21,10 @@ export class DiscoveryController {
   @Post("import")
   import(@Body(new ZodPipe(discoveryImportSchema)) body: z.output<typeof discoveryImportSchema>) {
     return this.discovery.import(body.provider, body.businesses, body.enrich, body.query);
+  }
+
+  @Post("google-places/refresh/:businessId")
+  refreshFromGoogle(@Param("businessId") businessId: string) {
+    return this.discovery.refreshFromGoogle(businessId);
   }
 }

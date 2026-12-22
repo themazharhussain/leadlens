@@ -1,6 +1,8 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import type { DiscoveredBusiness, DiscoveryProviderInfo, DiscoveryResult, DiscoverySearch } from "@leadlens/shared";
 import { ActivityService } from "../../common/activity.service.js";
+import { PrismaService } from "../../common/prisma.service.js";
+import { GooglePlacesClient } from "../integrations/google-places.client.js";
 import { BusinessesService, identityOf } from "../businesses/businesses.service.js";
 import { DISCOVERY_PROVIDERS, type DiscoveryProvider } from "./discovery-provider.js";
 
@@ -10,7 +12,31 @@ export class DiscoveryService {
     @Inject(DISCOVERY_PROVIDERS) private readonly providers: DiscoveryProvider[],
     private readonly businesses: BusinessesService,
     private readonly activity: ActivityService,
+    private readonly prisma: PrismaService,
+    private readonly google: GooglePlacesClient,
   ) {}
+
+  /** Re-reads one Google Maps business from Google: rating, review count, and phone / Maps link if missing. One billed request. */
+  async refreshFromGoogle(businessId: string) {
+    const business = await this.prisma.business.findUnique({ where: { id: businessId }, include: { sources: { where: { source: "GOOGLE_PLACES" } } } });
+    if (!business) throw new NotFoundException("Business not found");
+    const placeId = business.sources.find((s) => s.externalId)?.externalId;
+    if (!placeId) throw new BadRequestException(`${business.name} wasn't found through Google Maps, so there's no Google listing to refresh.`);
+    if (!this.google.isConfigured()) throw new BadRequestException("Google Places is not configured. Add GOOGLE_PLACES_API_KEY to .env and restart the API.");
+    const place = await this.google.placeDetails(placeId);
+    await this.prisma.business.update({
+      where: { id: businessId },
+      data: {
+        googleRating: place.rating ?? null,
+        googleReviewCount: place.userRatingCount ?? null,
+        phone: business.phone ?? place.internationalPhoneNumber ?? place.nationalPhoneNumber ?? null,
+        sourceUrl: business.sourceUrl ?? place.googleMapsUri ?? null,
+      },
+    });
+    const closed = place.businessStatus === "CLOSED_PERMANENTLY";
+    await this.activity.log("discovery.refresh", `Refreshed ${business.name} from Google Maps${closed ? " (now marked permanently closed on Google)" : ""}`, businessId);
+    return { rating: place.rating ?? null, reviewCount: place.userRatingCount ?? null, closedPermanently: closed };
+  }
 
   async list(): Promise<DiscoveryProviderInfo[]> {
     return Promise.all(
@@ -37,7 +63,11 @@ export class DiscoveryService {
       let duplicateOf: { id: string; name: string } | null = null;
       try {
         const dup = await this.businesses.findDuplicate(identityOf(b));
-        if (dup) duplicateOf = { id: dup.id, name: dup.name };
+        if (dup) {
+          duplicateOf = { id: dup.id, name: dup.name };
+          // Already saved: keep its Google rating current with the data this search just returned.
+          if (p.source === "GOOGLE_PLACES" && b.rating != null) await this.businesses.setGoogleRating(dup.id, b.rating, b.reviewCount ?? null);
+        }
       } catch {
         /* an unusable domain is shown, and rejected on import */
       }
@@ -76,6 +106,8 @@ export class DiscoveryService {
           phone: b.phone ?? null,
           socialProfiles: b.socialProfiles ?? null,
           sourceUrl: b.sourceUrl ?? null,
+          googleRating: p.source === "GOOGLE_PLACES" ? (b.rating ?? null) : null,
+          googleReviewCount: p.source === "GOOGLE_PLACES" ? (b.reviewCount ?? null) : null,
         },
       });
     }

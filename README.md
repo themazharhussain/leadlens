@@ -1,6 +1,6 @@
 # LeadLens
 
-LeadLens is a hobby project of mine: a local tool for finding small businesses whose websites need work. You discover or import businesses, and LeadLens inspects each website in a sandboxed browser, records evidence-backed problems, maps them to services and scores each lead out of 100. Claude can then help you write an outreach email, which you send yourself.
+LeadLens is a hobby project: a local tool for finding small businesses whose websites need work. You discover or import businesses, and LeadLens inspects each website in a sandboxed browser, records evidence-backed problems, maps them to services and scores each lead out of 100. Claude can then help you write an outreach email, which you send yourself.
 
 It runs on your own machine. There are no user accounts, nothing is deployed, and no email is ever sent automatically.
 

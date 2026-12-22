@@ -82,6 +82,7 @@ export class BusinessesService {
           { name: { contains: s, mode: "insensitive" } },
           { domain: { contains: s.toLowerCase() } },
           { email: { contains: s, mode: "insensitive" } },
+          { phone: { contains: s } },
           { city: { contains: s, mode: "insensitive" } },
           { industry: { contains: s, mode: "insensitive" } },
         ],
@@ -95,6 +96,9 @@ export class BusinessesService {
     if (q.city) and.push({ city: { contains: q.city, mode: "insensitive" } });
     if (q.hasWebsite === "yes") and.push({ OR: [{ websiteUrl: { not: null } }, { domain: { not: null } }] });
     if (q.hasWebsite === "no") and.push({ websiteUrl: null, domain: null });
+    if (q.contact === "email") and.push({ email: { not: null } });
+    if (q.contact === "phone") and.push({ phone: { not: null } });
+    if (q.contact === "none") and.push({ email: null, phone: null });
     if (q.minScore !== undefined) and.push({ leadScore: { gte: q.minScore } });
     if (q.qualifiedOnly) and.push({ leadPriority: { in: ["HIGH", "MEDIUM", "LOW"] } });
     return { AND: and };
@@ -144,13 +148,15 @@ export class BusinessesService {
     return {
       ...toBusinessSummary(b),
       description: b.description,
-      socialProfiles: (b.socialProfiles as BusinessDetail["socialProfiles"]) ?? null,
-      sourceUrl: b.sourceUrl,
       websites: b.websites.map(toWebsite),
       notes: b.notes.map((n) => ({ id: n.id, body: n.body, createdAt: n.createdAt.toISOString() })),
       analyses: b.analyses.map(toAnalysisSummary),
       activeJob: b.jobs[0] ? toJobRecord(b.jobs[0]) : null,
     };
+  }
+
+  async setGoogleRating(id: string, rating: number, reviewCount: number | null) {
+    await this.prisma.business.update({ where: { id }, data: { googleRating: rating, googleReviewCount: reviewCount } });
   }
 
   /** Returns the existing business that this input duplicates, if any. */
@@ -187,6 +193,8 @@ export class BusinessesService {
         phone: input.phone ?? null,
         socialProfiles: normaliseSocials(input.socialProfiles as Record<string, string>),
         sourceUrl: input.sourceUrl ?? source.sourceUrl ?? null,
+        googleRating: input.googleRating ?? null,
+        googleReviewCount: input.googleReviewCount ?? null,
         status: initialStatus,
         sources: {
           create: {
@@ -343,6 +351,9 @@ export class BusinessesService {
         { key: "location", header: "location" },
         { key: "email", header: "email" },
         { key: "phone", header: "phone" },
+        { key: "sourceUrl", header: "source url" },
+        { key: "googleRating", header: "google rating" },
+        { key: "googleReviewCount", header: "google reviews" },
         { key: "linkedin", header: "linkedin" },
         { key: "facebook", header: "facebook" },
         { key: "instagram", header: "instagram" },

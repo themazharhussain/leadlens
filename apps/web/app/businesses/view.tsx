@@ -26,6 +26,7 @@ import { EmptyState, ErrorState, LoadingRows } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ContactLinks, GoogleRating } from "@/components/contact-links";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useStartAnalysis } from "@/hooks/use-analyse";
 import { useUrlState } from "@/hooks/use-url-state";
@@ -61,6 +62,7 @@ export function BusinessesView() {
     industry: get("industry"),
     country: get("country"),
     hasWebsite: get("hasWebsite"),
+    contact: get("contact"),
     sort: get("sort") || "createdAt",
     order: get("order") || "desc",
   };
@@ -141,10 +143,11 @@ export function BusinessesView() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder="Search name, domain, email…" />
+        <SearchInput value={filters.q} onChange={(q) => set({ q })} placeholder="Search name, domain, email, phone…" />
         <FilterSelect label="Status" value={filters.status} onChange={(status) => set({ status })} options={BUSINESS_STATUSES.map((s) => ({ value: s, label: BUSINESS_STATUS_LABELS[s] }))} />
         <FilterSelect label="Lead priority" value={filters.priority} onChange={(priority) => set({ priority })} options={LEAD_PRIORITIES.map((p) => ({ value: p, label: LEAD_PRIORITY_LABELS[p] }))} />
         <FilterSelect label="Website" value={filters.hasWebsite} onChange={(hasWebsite) => set({ hasWebsite })} className="w-36" options={[{ value: "yes", label: "Has website" }, { value: "no", label: "No website" }]} />
+        <FilterSelect label="Contact" value={filters.contact} onChange={(contact) => set({ contact })} className="w-40" options={[{ value: "phone", label: "Has phone" }, { value: "email", label: "Has email" }, { value: "none", label: "No contact details" }]} />
         {facets.data && facets.data.industries.length > 0 && (
           <FilterSelect label="Industry" value={filters.industry} onChange={(industry) => set({ industry })} options={facets.data.industries.map((i) => ({ value: i, label: i }))} />
         )}
@@ -152,7 +155,7 @@ export function BusinessesView() {
           <FilterSelect label="Country" value={filters.country} onChange={(country) => set({ country })} className="w-36" options={facets.data.countries.map((c) => ({ value: c, label: c }))} />
         )}
         {anyFilter && (
-          <Button variant="ghost" size="sm" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null })}>
+          <Button variant="ghost" size="sm" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null, contact: null })}>
             <X /> Clear filters
           </Button>
         )}
@@ -204,7 +207,7 @@ export function BusinessesView() {
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         anyFilter ? (
-          <EmptyState title="No businesses match these filters" action={<Button variant="outline" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null })}>Clear filters</Button>} />
+          <EmptyState title="No businesses match these filters" action={<Button variant="outline" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null, contact: null })}>Clear filters</Button>} />
         ) : (
           <EmptyState
             icon={Building2}
@@ -235,6 +238,8 @@ export function BusinessesView() {
                   <SortHead field="name">Business</SortHead>
                   <TableHead className="hidden md:table-cell">Industry</TableHead>
                   <TableHead className="hidden lg:table-cell">Location</TableHead>
+                  <TableHead className="hidden lg:table-cell">Contact</TableHead>
+                  <TableHead className="hidden xl:table-cell">Google rating</TableHead>
                   <SortHead field="status">Status</SortHead>
                   <SortHead field="leadScore">Score</SortHead>
                   <TableHead className="hidden xl:table-cell">Priority</TableHead>
@@ -266,6 +271,12 @@ export function BusinessesView() {
                     </TableCell>
                     <TableCell className="hidden text-brand-text-2 md:table-cell">{b.industry ?? "—"}</TableCell>
                     <TableCell className="hidden text-brand-text-2 lg:table-cell">{[b.city, b.country].filter(Boolean).join(", ") || "—"}</TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <ContactLinks name={b.name} phone={b.phone} email={b.email} sourceUrl={b.sourceUrl} socialProfiles={b.socialProfiles} />
+                    </TableCell>
+                    <TableCell className="hidden xl:table-cell">
+                      <GoogleRating rating={b.googleRating} reviewCount={b.googleReviewCount} mapsUrl={b.sourceUrl} />
+                    </TableCell>
                     <TableCell><StatusBadge status={b.status} /></TableCell>
                     <TableCell><ScoreBar score={b.leadScore} /></TableCell>
                     <TableCell className="hidden xl:table-cell"><LeadPriorityBadge priority={b.leadPriority} /></TableCell>

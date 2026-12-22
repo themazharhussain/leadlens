@@ -76,10 +76,11 @@ describe("discovery API with a mocked Google Places", () => {
     businessStatus: "OPERATIONAL",
     ...extra,
   });
-  const pages: Record<string, unknown> = {
+  let ratingP1 = 4.6;
+  const pages = (): Record<string, unknown> => ({
     first: {
       places: [
-        place("p1", "No Site Plumbing", null),
+        place("p1", "No Site Plumbing", null, { rating: ratingP1, userRatingCount: 94 }),
         place("p2", "Own Site Plumbing", "https://ownsiteplumbing.example/"),
         place("p3", "Facebook Plumbing", "https://facebook.com/fbplumbing"),
         place("p4", "Closed Plumbing", null, { businessStatus: "CLOSED_PERMANENTLY" }),
@@ -92,15 +93,17 @@ describe("discovery API with a mocked Google Places", () => {
         place("p6", "Another No Site", null),
       ],
     },
-  };
+  });
   const fakeFetch = async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
     const json = (body: unknown, code = status) => new Response(JSON.stringify(body), { status: code, headers: { "content-type": "application/json" } });
     if (status !== 200) return json({ error: { code: status, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" } });
+    if (url.startsWith("https://places.googleapis.com/v1/places/") && !url.endsWith(":searchText"))
+      return json({ id: url.split("/").pop(), rating: 4.9, userRatingCount: 120, nationalPhoneNumber: "0113 496 0001", googleMapsUri: "https://maps.google.com/?cid=fresh" });
     const body = JSON.parse(String(init?.body)) as { pageToken?: string };
     const mask = (init?.headers as Record<string, string>)["X-Goog-FieldMask"];
     if (mask === "places.id") return json({ places: [{ id: "x" }] });
-    return json(pages[body.pageToken ?? "first"]);
+    return json(pages()[body.pageToken ?? "first"]);
   };
 
   let ctx: Awaited<ReturnType<typeof createTestApp>>;
@@ -116,6 +119,7 @@ describe("discovery API with a mocked Google Places", () => {
   beforeEach(async () => {
     status = 200;
     calls.length = 0;
+    ratingP1 = 4.6;
     process.env.GOOGLE_PLACES_MONTHLY_LIMIT = "";
     await resetDb(ctx.prisma);
     await ctx.prisma.apiUsage.deleteMany();
@@ -146,10 +150,36 @@ describe("discovery API with a mocked Google Places", () => {
     expect(fb).toMatchObject({ domain: null, websiteUrl: null, city: "Leeds", country: "GB", status: "DISCOVERED" });
     expect(fb?.socialProfiles).toEqual({ facebook: "https://facebook.com/fbplumbing" });
     expect(fb?.sources[0]).toMatchObject({ source: "GOOGLE_PLACES", externalId: "p3", sourceUrl: "https://maps.google.com/?cid=p3" });
+    const rated = await ctx.prisma.business.findFirst({ where: { name: "No Site Plumbing" } });
+    expect(rated).toMatchObject({ googleRating: 4.6, googleReviewCount: 94 });
+    const listed = await request(ctx.server).get("/businesses").query({ q: "No Site Plumbing" }).expect(200);
+    expect(listed.body.items[0]).toMatchObject({ googleRating: 4.6, googleReviewCount: 94 });
+    ratingP1 = 4.8;
 
     // A second search spots the businesses that are already saved.
     const again = await request(ctx.server).post("/discovery/search").send({ provider: "google-places", industry: "Plumbers", city: "Leeds", country: "GB", noWebsiteOnly: true }).expect(201);
     expect(again.body.candidates.every((c: { duplicateOf: unknown }) => c.duplicateOf)).toBe(true);
+    // Searching again refreshes the saved rating at no extra cost.
+    expect((await ctx.prisma.business.findFirst({ where: { name: "No Site Plumbing" } }))?.googleRating).toBe(4.8);
+  });
+
+  it("refreshes one business's rating from Google, counted against the limit", async () => {
+    const search = await request(ctx.server).post("/discovery/search").send({ provider: "google-places", industry: "Plumbers", maxResults: 1 }).expect(201);
+    await request(ctx.server).post("/discovery/import").send({ provider: "google-places", businesses: search.body.candidates.map(({ duplicateOf, ...b }: { duplicateOf: unknown }) => b) }).expect(201);
+    const saved = await ctx.prisma.business.findFirstOrThrow({ where: { name: "No Site Plumbing" } });
+    calls.length = 0;
+
+    const res = await request(ctx.server).post(`/discovery/google-places/refresh/${saved.id}`).expect(201);
+    expect(res.body).toEqual({ rating: 4.9, reviewCount: 120, closedPermanently: false });
+    expect(calls[0].url).toBe("https://places.googleapis.com/v1/places/p1");
+    expect(calls[0].init?.method).toBe("GET");
+    // The rating is updated, a missing phone is filled in, and the existing Maps link is kept.
+    expect(await ctx.prisma.business.findUnique({ where: { id: saved.id } })).toMatchObject({ googleRating: 4.9, googleReviewCount: 120, phone: "0113 496 0001", sourceUrl: "https://maps.google.com/?cid=p1" });
+    expect((await request(ctx.server).get("/integrations/status").expect(200)).body.googlePlaces.usedThisMonth).toBe(2);
+
+    const manual = await request(ctx.server).post("/businesses").send({ name: "Hand Added" }).expect(201);
+    const refused = await request(ctx.server).post(`/discovery/google-places/refresh/${manual.body.id}`).expect(400);
+    expect(refused.body.message).toMatch(/wasn't found through Google Maps/);
   });
 
   it("stops at LeadLens's monthly limit before calling Google", async () => {

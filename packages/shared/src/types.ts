@@ -42,6 +42,11 @@ export interface BusinessSummary {
   location: string | null;
   email: string | null;
   phone: string | null;
+  /** Where the record came from, e.g. its Google Maps page. */
+  sourceUrl: string | null;
+  socialProfiles: SocialProfiles | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
   status: BusinessStatus;
   leadScore: number | null;
   leadPriority: LeadPriority | null;
@@ -55,8 +60,6 @@ export interface BusinessSummary {
 
 export interface BusinessDetail extends BusinessSummary {
   description: string | null;
-  socialProfiles: SocialProfiles | null;
-  sourceUrl: string | null;
   websites: WebsiteRecord[];
   notes: NoteRecord[];
   analyses: AnalysisSummary[];

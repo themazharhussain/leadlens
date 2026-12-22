@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type DiscoveryProviderInfo, type DiscoveryResult, discoverySearchSchema, type ImportResult } from "@leadlens/shared";
-import { AlertTriangle, Compass, FileUp, Info, Plus, Search, Star } from "lucide-react";
+import { AlertTriangle, Compass, FileUp, Info, Plus, Search } from "lucide-react";
+import { GoogleRating } from "@/components/contact-links";
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
@@ -334,14 +335,7 @@ export function DiscoverView() {
                         <TableCell className="hidden text-brand-text-2 lg:table-cell">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</TableCell>
                         {result.provider === "google-places" && (
                           <TableCell className="hidden text-brand-text-2 xl:table-cell">
-                            {c.rating != null ? (
-                              <span className="inline-flex items-center gap-1 text-xs">
-                                <Star className="size-3 fill-current text-warn" aria-hidden /> {c.rating.toFixed(1)}
-                                <span className="text-muted-foreground">({(c.reviewCount ?? 0).toLocaleString("en-GB")})</span>
-                              </span>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
+                            <GoogleRating rating={c.rating ?? null} reviewCount={c.reviewCount ?? null} mapsUrl={c.sourceUrl} />
                           </TableCell>
                         )}
                         <TableCell className="pr-4 text-right">

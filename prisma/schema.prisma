@@ -153,6 +153,9 @@ model Business {
   /// { linkedin?: string, facebook?: string, ... } URLs
   socialProfiles Json?
   sourceUrl      String?
+  /// Google Maps star rating (1-5) and number of reviews, from Google Places.
+  googleRating      Float?
+  googleReviewCount Int?
   status         BusinessStatus @default(NEW)
   discoveredAt   DateTime       @default(now())
   lastAnalysedAt DateTime?
