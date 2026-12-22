@@ -1,7 +1,7 @@
 # The hosted API (Render). The Playwright image already has Chromium and its system libraries.
 FROM mcr.microsoft.com/playwright:v1.66.1-noble
 WORKDIR /app
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 COPY . .
 RUN pnpm install --frozen-lockfile \
   && pnpm build:shared \
