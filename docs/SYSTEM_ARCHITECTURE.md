@@ -1,6 +1,6 @@
 # System architecture
 
-LeadLens is two processes on one machine, sharing one database.
+LeadLens is two processes, a web app and an API, sharing one database. Locally both run on your machine.
 
 ```
  Browser ──► Next.js web app (localhost:3000)
@@ -12,6 +12,7 @@ LeadLens is two processes on one machine, sharing one database.
                  │     └─ Crawler ─► Playwright Chromium (one at a time) ─► target website
                  ├─ Anthropic SDK ─► Claude API          (analysis, outreach)
                  ├─ Hunter client ─► api.hunter.io/v2    (discovery, enrichment)
+                 ├─ Google Places ─► places.googleapis.com (discovery)
                  └─ Storage ─► ./storage/screenshots, ./storage/reports  (moved to an S3 bucket when configured)
 ```
 
@@ -30,9 +31,9 @@ The API is NestJS, ESM-only. The modules are:
 | --- | --- |
 | `CoreModule` (global) | Prisma, settings, storage, activity log, Anthropic and Hunter clients, browser manager, crawler and job service. Exposes the `CLAUDE_CLIENT_FACTORY` and `HUNTER_FETCH` tokens so tests can swap in fakes. |
 | `businesses` | CRUD, filters, facets, bulk actions, CSV import/export, deduplication, notes. |
-| `discovery` | A provider interface (`DISCOVERY_PROVIDERS`); Hunter is the only implementation. Search, then a reviewed import. |
+| `discovery` | A provider interface (`DISCOVERY_PROVIDERS`) with Google Places and Hunter implementations. Search, then a reviewed import. |
 | `websites` | URL guard (SSRF rules). |
-| `crawler` | `safe-http` (guarded HTTP), robots.txt, extractor (Cheerio), browser manager, crawler service. |
+| `crawler` | `safe-http` (guarded HTTP), robots.txt, extractor (Cheerio), technology detection, browser manager, crawler service. |
 | `analysis` | Rule checks, the AI analysis service, the resumable pipeline, analysis endpoints and screenshot serving. |
 | `opportunities` | The evidence-backed opportunity engine and listing. |
 | `leads` | The scoring function, qualified-lead listing and CSV export. |
@@ -65,7 +66,7 @@ Each step saves its output and records `job.step`, so a resumed job skips comple
 3. **rules:** deterministic rule findings.
 4. **ai:** Claude findings and assessment. Skipped when Claude is not configured or is disabled; a failure is recorded and the pipeline continues.
 5. **opportunities:** the evidence-backed opportunities.
-6. **scored:** `LeadScore`, then the business status (Qualified or Not qualified), score and priority, plus any email or phone found on the site.
+6. **scored:** `LeadScore`, then the business status (Qualified or Not qualified), score and priority, plus any email, phone or social profile links found on the site.
 
 Every step deletes and recreates its own rows, so running it twice is safe.
 
@@ -75,3 +76,11 @@ Every step deletes and recreates its own rows, so running it twice is safe.
 - **URL state.** Filters, sorting and paging live in the query string (`useUrlState`), so views can be bookmarked and survive a reload.
 - **Design.** shadcn/ui components restyled with the LeadLens tokens (see [BRANDING.md](BRANDING.md)).
 - **States.** Every list has loading, empty and error states. When the API is down, pages say how to start it.
+
+## Hosted mode
+
+The same code can run online. The differences:
+
+- The browser calls `/api/*` on the web app's own domain. `apps/web/proxy.ts` forwards those requests to the private API (`API_ORIGIN`), adds the shared `x-leadlens-key`, and strips the viewer's cookies and access headers.
+- With `API_ACCESS_KEY` set, the API rejects every request except `/health` that lacks a valid key, and rate-limits per IP.
+- LeadLens has no login of its own, so the whole site must sit behind an access layer such as Cloudflare Access.

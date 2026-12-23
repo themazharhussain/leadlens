@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL, intended to be Neon, managed with Prisma 7. The schema is in `prisma/schema.prisma`, and migrations are in `prisma/migrations/`.
+PostgreSQL (Neon, or any PostgreSQL including the local one from `pnpm db:local`), managed with Prisma 7. The schema is in `prisma/schema.prisma`, and migrations are in `prisma/migrations/`.
 
 ## Connections
 

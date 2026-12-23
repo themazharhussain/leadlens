@@ -15,7 +15,7 @@ pnpm browsers:install     # Playwright Chromium (~170 MB, once)
 
 ## 2. Configure `.env`
 
-A `.env` with empty values is in the repo root, and `.env.example` documents every variable. `.env` is git-ignored.
+Create it from the template with `cp .env.example .env`. `.env.example` documents every variable, and `.env` is git-ignored. Only `DATABASE_URL` is required.
 
 | Variable | Required | Notes |
 | --- | --- | --- |

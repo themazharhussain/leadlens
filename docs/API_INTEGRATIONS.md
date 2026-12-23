@@ -1,6 +1,6 @@
 # API integrations
 
-Both integrations are optional. Their keys are read from `.env` by the API only, and the browser never sees them. Every call is recorded in `ApiUsage`, which the dashboard shows.
+All three integrations (Claude, Hunter and Google Places) are optional. Their keys are read from `.env` by the API only, and the browser never sees them. Every call is recorded in `ApiUsage`, which the dashboard shows.
 
 ## Anthropic Claude
 

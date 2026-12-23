@@ -16,19 +16,25 @@ Each analysis crawls a business website with Playwright (Chromium) and Cheerio. 
 | Performance | Navigation timing (TTFB, DOMContentLoaded, load), request count, bytes transferred |
 | Failed resources, console errors | Captured from the page |
 | Broken links | Up to *Links to check*, three at a time. HEAD, falling back to GET; 401, 403 and 429 are not counted as broken. |
-| Technology hints, copyright year | From markup (e.g. jQuery version, page builders) and the footer text |
+| Technologies | `tech-detect.ts` reads the markup, response headers, cookies and runtime globals (for example `window.React`). Each result has a name, a category (CMS, site builder, shop, framework, library, server, CDN, analytics…), a version when one is visible, and the evidence it was found from. |
+| Copyright year | From the footer text |
 
-Screenshots are stored at `storage/screenshots/{businessId}/{analysisId}/`. The API serves them from `GET /screenshots/:id`, and paths are checked to stay inside the storage root. With a bucket configured (Neon Object Storage), each screenshot is uploaded under the same key and the local copy is then deleted, so the bucket is where files live; the API reads them straight from the bucket. If an upload fails, the file is kept on disk and still served from there. Deleting an analysis or business removes its bucket objects too.
+Screenshots are stored at `storage/screenshots/{businessId}/{analysisId}/`. The API serves them from `GET /screenshots/:id`, and paths are checked to stay inside the storage root. With an S3-compatible bucket configured (such as Neon Object Storage), each screenshot is uploaded under the same key and the local copy is then deleted, so the bucket is where files live; the API reads them straight from the bucket. If an upload fails, the file is kept on disk and still served from there. Deleting an analysis or business removes its bucket objects too.
 
 ## Automated rule checks
 
-There are 26 rules. Every finding has a title, a description, a category, a severity, evidence text, an evidence URL, a recommendation, a suggested service and a confidence value.
+There are 28 rules. Every finding has a title, a description, a category, a severity, evidence text, an evidence URL, a recommendation, a suggested service and a confidence value.
 
-`no-website`, `domain-not-resolving`, `site-unreachable`, `homepage-error-status`, `no-https`, `http-not-redirected`, `no-viewport-meta`, `mobile-horizontal-scroll`, `mobile-small-text`, `slow-load`, `heavy-page`, `broken-links`, `broken-images`, `broken-assets`, `console-errors`, `missing-title`, `missing-meta-description`, `images-missing-alt`, `thin-homepage`, `outdated-copyright`, `outdated-technology`, `no-contact-method`, `no-contact-form`, `no-online-booking`, `no-online-shop`, `no-chat-support`.
+`no-website`, `domain-not-resolving`, `site-unreachable`, `homepage-error-status`, `no-https`, `http-not-redirected`, `no-viewport-meta`, `mobile-horizontal-scroll`, `mobile-small-text`, `slow-load`, `heavy-page`, `broken-links`, `broken-images`, `broken-assets`, `console-errors`, `missing-title`, `missing-meta-description`, `images-missing-alt`, `thin-homepage`, `outdated-copyright`, `outdated-technology`, `unsupported-software`, `no-contact-method`, `no-contact-form`, `no-online-booking`, `no-online-shop`, `no-chat-support`.
 
 Some rules are conditional. For example:
 - `no-online-booking` only fires for industries that take bookings, such as salons, clinics and restaurants.
 - `slow-load` states that it was measured once, from this computer.
+- `unsupported-software` fires only when a version is visible: PHP past its end of security support, WordPress below 6, Joomla below 4 or Drupal 9 and older.
+
+## Saved to the business
+
+After an analysis, an email or phone number found on the site fills in the business's empty fields. Social profile links (Facebook, Instagram, X, LinkedIn, YouTube, TikTok) are saved for networks the business has no link for yet. Share buttons, single posts, login pages and bare network homepages are ignored.
 
 ## SSRF protection
 
@@ -44,8 +50,8 @@ The crawler fetches URLs that come from third-party data, so every request is ch
 4. **Limits.** Timeouts (*Page timeout*) and a response size cap.
 5. **Inside Chromium.**
    - `context.route('**')` sees every request the page makes.
-   - Page documents are fetched by `safeRequest` one hop at a time and handed to the browser with `route.fulfill`, so every redirect a page triggers is validated too.
-   - Sub-resources are checked against the guard.
+   - Every GET, documents and sub-resources alike, is checked against the guard, then fetched by `safeRequest` one hop at a time and handed to the browser with `route.fulfill`. Chromium never resolves a host itself, so DNS rebinding can't slip in, and every redirect is validated.
+   - Other methods (such as a form POST) are checked against the guard and then allowed.
    - Media and websockets are blocked, and each context is capped at 600 requests.
 
 A test-only escape hatch, `LEADLENS_ALLOW_PRIVATE_TARGETS=1`, lets the integration tests crawl a fixture site on 127.0.0.1. It is honoured only when `NODE_ENV=test`.
@@ -60,4 +66,5 @@ A test-only escape hatch, `LEADLENS_ALLOW_PRIVATE_TARGETS=1`, lets the integrati
 
 - `test/crawler.spec.ts` crawls a local fixture site with real Chromium. The fixture is a dated bakery site with a robots-disallowed page, a 301, a 404, a broken image, a 1300px-wide layout and a prompt-injection string.
 - `src/modules/websites/url-guard.spec.ts` covers the SSRF rules.
-- `src/modules/crawler/extractor.spec.ts` covers extraction and robots.txt.
+- `src/modules/crawler/extractor.spec.ts` covers extraction, social profile links and robots.txt.
+- `src/modules/crawler/tech-detect.spec.ts` covers technology detection.

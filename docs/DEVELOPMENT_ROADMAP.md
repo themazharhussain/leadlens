@@ -6,22 +6,26 @@
 | --- | --- | --- |
 | 1 | Monorepo, shared package, Prisma schema and migration, settings, health | Done |
 | 2 | Business management: CRUD, filters, bulk actions, CSV import/export, deduplication | Done |
-| 3 | Discovery: provider interface, Hunter discover and enrichment, manual and CSV entry | Done (Hunter not verified live) |
+| 3 | Discovery: provider interface, Google Maps and Hunter search, Hunter enrichment, manual and CSV entry | Done |
 | 4 | Website inspector: guarded HTTP, robots.txt, Playwright crawl, screenshots, rule checks | Done |
-| 5 | Claude analysis with validated structured output, and the opportunity engine | Done (Claude not verified live) |
+| 5 | Claude analysis with validated structured output, and the opportunity engine | Done |
 | 6 | Backend lead scoring, qualified leads, persistent job queue with recovery, reports | Done |
-| 7 | Outreach generator: generate, regenerate, edit, copy, mark contacted | Done (Claude not verified live) |
+| 7 | Outreach generator: generate, regenerate, edit, copy, mark contacted | Done |
 | 8 | Web app with LeadLens branding, dashboard and charts, documentation | Done |
+| 9 | Technology detection with evidence, unsupported-software check, saved social links | Done |
+| 10 | Optional hosting: Docker API, Cloudflare Workers web app, shared-key proxy, S3-compatible storage | Done |
 
 ## Before relying on it with real data
 
-1. Point `.env` at a Neon database and run `pnpm db:migrate`.
+1. Point `.env` at a database you keep (Neon or your own PostgreSQL) and run `pnpm db:migrate`.
 2. Add `ANTHROPIC_API_KEY` (or `ant auth login`). Run one analysis and one outreach draft, and read the results.
-3. Add `HUNTER_API_KEY`. Run one small search (`maxResults` 5) and import one result with enrichment off.
+3. Add a Google Places or Hunter key. Run one small search and import one result before searching at scale.
 
 ## Possible next steps
 
-- **More discovery providers.** Add them behind the existing `DiscoveryProvider` interface, such as a places API for businesses without websites, but only providers whose terms allow this use.
+- **More discovery providers.** Add them behind the existing `DiscoveryProvider` interface, but only providers whose terms allow this use.
+- **Competitor comparison.** Analyse a few nearby competitors and show where the lead's site falls behind.
+- **Google Sheets export.** Write the qualified leads to a shared Google Sheet.
 - **Scheduled re-analysis.** Re-run analyses of qualified leads every N weeks and show what changed.
 - **Lighthouse metrics.** Add Lighthouse in the crawl, next to the single-run timing.
 - **PDF export.** Export reports as PDF; the HTML export prints well already.
@@ -30,4 +34,4 @@
 
 ## Out of scope by design
 
-Authentication, Redis/BullMQ, deployment, automated email sending and cloud screenshot storage are out of scope. LeadLens is a single-user local tool.
+Built-in user accounts, Redis/BullMQ and automated email sending are out of scope. LeadLens is a single-user tool: run it locally, or host it behind an access layer such as Cloudflare Access.
