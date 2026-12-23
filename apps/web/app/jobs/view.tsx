@@ -122,7 +122,11 @@ export function JobsView() {
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
+        status ? (
+        <EmptyState icon={ListChecks} title={`No ${humanize(status).toLowerCase()} jobs`} action={<Button variant="outline" onClick={() => set({ status: null })}>Show all jobs</Button>} />
+      ) : (
         <EmptyState icon={ListChecks} title="No jobs" description="Jobs appear here when you analyse business websites." action={<Button variant="outline" asChild><Link href="/businesses">Choose businesses</Link></Button>} />
+      )
       ) : (
         <>
           <ul className="space-y-2">

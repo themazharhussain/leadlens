@@ -5,7 +5,7 @@ import { type AnalysisDetail, type BusinessDetail, ISSUE_CATEGORY_LABELS, type I
 import { ArrowLeft, Download, ExternalLink, Printer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Pill, PriorityBadge, ServiceBadge, SeverityBadge } from "@/components/badges";
 import { ScoreBreakdown } from "@/components/score-breakdown";
 import { ErrorState, LoadingRows } from "@/components/states";
@@ -123,9 +123,7 @@ export default function ReportPage() {
                 .map((s) => (
                   <figure key={s.id} className={s.kind === "MOBILE" ? "md:order-2" : ""}>
                     <a href={screenshotUrl(s.id)} target="_blank" rel="noreferrer" className="block max-h-[560px] overflow-hidden rounded-xl border border-border">
-                      {/* Screenshots are served by the local API from disk; next/image optimisation isn't useful here. */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={screenshotUrl(s.id)} alt={`${s.kind === "MOBILE" ? "Mobile" : "Desktop"} screenshot of ${s.url}`} className="w-full" loading="lazy" />
+                      <Shot id={s.id} alt={`${s.kind === "MOBILE" ? "Mobile" : "Desktop"} screenshot of ${s.url}`} className="w-full" />
                     </a>
                     <figcaption className="mt-1.5 text-xs text-muted-foreground">
                       {s.kind === "MOBILE" ? "Mobile (390px)" : "Desktop (1366px)"} · {s.url}
@@ -138,8 +136,7 @@ export default function ReportPage() {
                     .filter((s) => s.kind === "PAGE")
                     .map((s) => (
                       <a key={s.id} href={screenshotUrl(s.id)} target="_blank" rel="noreferrer" className="w-40 overflow-hidden rounded-lg border border-border hover:border-primary" title={s.url}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={screenshotUrl(s.id)} alt={`Screenshot of ${s.url}`} className="h-28 w-full object-cover object-top" loading="lazy" />
+                        <Shot id={s.id} alt={`Screenshot of ${s.url}`} className="h-28 w-full object-cover object-top" />
                         <span className="block truncate px-2 py-1 text-[11px] text-muted-foreground">{new URL(s.url).pathname}</span>
                       </a>
                     ))}
@@ -419,4 +416,15 @@ function Evidence({ a }: { a: AnalysisDetail }) {
       )}
     </div>
   );
+}
+
+/** A stored screenshot, with a placeholder when its file can't be loaded (e.g. missing from storage). */
+function Shot({ id, alt, className }: { id: string; alt: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return <span className="flex min-h-28 w-full items-center justify-center bg-muted/40 p-4 text-center text-xs text-muted-foreground">Screenshot file unavailable</span>;
+  }
+  // Screenshots are served by the API from storage; next/image optimisation isn't useful here.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={screenshotUrl(id)} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
 }

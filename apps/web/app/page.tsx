@@ -11,12 +11,12 @@ import {
 } from "@leadlens/shared";
 import { Activity, AlertTriangle, Building2, Compass, Globe, Lightbulb, Plus, ScanSearch, Target } from "lucide-react";
 import Link from "next/link";
-import { AnalysesPerDayChart, ChartCard, HBarChart } from "@/components/charts";
+import { AnalysesPerDayChart, CHART, ChartCard, HBarChart } from "@/components/charts";
 import { PageHeader } from "@/components/page-header";
 import { Stat } from "@/components/stat";
 import { EmptyState, QueryState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { formatNumber, timeAgo } from "@/lib/format";
@@ -76,6 +76,7 @@ function Welcome() {
 
 function DashboardBody({ d }: { d: DashboardStats }) {
   const qualified = d.leads.HIGH + d.leads.MEDIUM + d.leads.LOW;
+  const pipelineTotal = d.statusBreakdown.reduce((n, s) => n + s.count, 0);
   const services = d.opportunitiesByService.map((s) => ({ label: SERVICE_LABELS[s.service], value: s.count }));
   const categories = d.issuesByCategory.map((c) => ({ label: ISSUE_CATEGORY_LABELS[c.category], value: c.count }));
   const hasAnalyses = d.analysesPerDay.some((x) => x.completed + x.failed > 0);
@@ -126,18 +127,33 @@ function DashboardBody({ d }: { d: DashboardStats }) {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg font-medium">Pipeline by status</CardTitle>
+            <CardDescription className="text-xs">Where each business is. Pick a status to see them.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <ul className="divide-y divide-border">
-              {d.statusBreakdown.map((s) => (
-                <li key={s.status}>
-                  <Link href={`/businesses?status=${s.status}`} className="flex items-center justify-between py-2 text-sm hover:text-primary">
-                    <span className="text-brand-text-2">{BUSINESS_STATUS_LABELS[s.status]}</span>
-                    <span className="font-mono tabular-nums">{formatNumber(s.count)}</span>
-                  </Link>
-                </li>
-              ))}
+          <CardContent className="flex flex-1 flex-col">
+            <ul className="space-y-1">
+              {d.statusBreakdown.map((s) => {
+                const share = pipelineTotal ? s.count / pipelineTotal : 0;
+                return (
+                  <li key={s.status}>
+                    <Link href={`/businesses?status=${s.status}`} className="group block rounded-lg px-2 py-2 hover:bg-muted/50">
+                      <span className="flex items-center justify-between text-sm">
+                        <span className="text-brand-text-2 group-hover:text-primary">{BUSINESS_STATUS_LABELS[s.status]}</span>
+                        <span className="font-mono tabular-nums">
+                          {formatNumber(s.count)} <span className="text-xs text-muted-foreground">{Math.round(share * 100)}%</span>
+                        </span>
+                      </span>
+                      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                        <span className="block h-full rounded-full" style={{ width: `${Math.max(share * 100, s.count ? 2 : 0)}%`, background: CHART.series }} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
+            <p className="mt-auto flex items-center justify-between border-t border-border px-2 pt-3 text-sm">
+              <span className="text-muted-foreground">Total</span>
+              <Link href="/businesses" className="font-mono tabular-nums hover:text-primary">{formatNumber(pipelineTotal)}</Link>
+            </p>
           </CardContent>
         </Card>
       </div>

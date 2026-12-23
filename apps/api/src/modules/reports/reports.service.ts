@@ -90,13 +90,14 @@ export class ReportsService {
     const { business: b, analysis: a } = r;
     const s = a.crawlSummary;
     const shots: string[] = [];
+    let missingShots = 0;
     for (const shot of a.screenshots.filter((x) => x.kind !== "PAGE")) {
       try {
         const row = await this.prisma.screenshot.findUnique({ where: { id: shot.id } });
         const data = await this.storage.read(row!.filePath);
         shots.push(`<figure><img alt="${esc(shot.kind)} screenshot of ${esc(shot.url)}" src="data:image/jpeg;base64,${data.toString("base64")}"><figcaption>${esc(shot.kind === "MOBILE" ? "Mobile (390px)" : "Desktop (1366px)")} · ${esc(shot.url)}</figcaption></figure>`);
       } catch {
-        /* missing file: skip */
+        missingShots++; // file missing from storage: skip it, but say so below
       }
     }
     const section = (n: number, title: string, inner: string) => `<section><h2><span>${n}</span>${esc(title)}</h2>${inner}</section>`;
@@ -123,7 +124,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
 <p class="muted">Generated ${esc(r.generatedAt.slice(0, 16).replace("T", " "))} UTC · analysis ${esc(a.id)}${a.aiModel ? ` · reviewed by ${esc(a.aiModel)}` : ""}</p>
 ${section(1, "Business overview", `<dl><dt>Website</dt><dd>${b.websiteUrl ? `<a href="${safeHref(b.websiteUrl)}">${esc(b.websiteUrl)}</a>` : "None on record"}</dd><dt>Industry</dt><dd>${esc(b.industry ?? "—")}</dd><dt>Location</dt><dd>${esc([b.city, b.country].filter(Boolean).join(", ") || b.location || "—")}</dd><dt>Status</dt><dd>${esc(b.status)}</dd></dl>${b.description ? `<p>${esc(b.description)}</p>` : ""}`)}
 ${section(2, "Website overview", s ? `<dl><dt>Final URL</dt><dd>${esc(s.finalUrl ?? "—")}</dd><dt>Reachable</dt><dd>${s.reachable ? "Yes" : "No"}</dd><dt>HTTPS</dt><dd>${s.https ? "Yes" : "No"}</dd><dt>Pages inspected</dt><dd>${a.pagesCrawled}</dd>${s.timing ? `<dt>Load (one run)</dt><dd>${s.timing.loadMs ?? "—"} ms · ${s.timing.requestCount} requests · ${Math.round(s.timing.transferBytes / 1024)} KB</dd>` : ""}${s.mobile ? `<dt>Mobile</dt><dd>${s.mobile.hasViewportMeta ? "Viewport tag present" : "No viewport tag"} · ${s.mobile.horizontalOverflowPx}px sideways overflow</dd>` : ""}<dt>Technology</dt><dd>${esc(s.technologies.join(", ") || "—")}</dd></dl>${s.error ? `<p class="muted">${esc(s.error)}</p>` : ""}` : `<p class="muted">No website to inspect.</p>`)}
-${section(3, "Screenshots", shots.join("") || '<p class="muted">None captured.</p>')}
+${section(3, "Screenshots", shots.join("") + (missingShots ? `<p class="muted">${missingShots} screenshot file${missingShots === 1 ? " is" : "s are"} missing from storage.</p>` : shots.length ? "" : '<p class="muted">None captured.</p>'))}
 ${section(4, "Design assessment", para(a.aiAssessment?.design))}
 ${section(5, "Technical assessment", para(a.aiAssessment?.technical))}
 ${section(6, "Mobile assessment", para(a.aiAssessment?.mobile))}

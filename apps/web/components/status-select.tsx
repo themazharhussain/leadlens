@@ -1,7 +1,7 @@
 "use client";
 
 import { BUSINESS_STATUS_LABELS, type BusinessStatus, MANUAL_BUSINESS_STATUSES } from "@leadlens/shared";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +22,7 @@ export function StatusSelect({
   label?: string;
 }) {
   const [picked, setPicked] = useState<BusinessStatus | null>(null);
-  useEffect(() => {
-    if (picked !== null && value === picked) setPicked(null); // the server caught up with the latest pick
-  }, [value, picked]);
+  if (picked !== null && value === picked) setPicked(null); // the server caught up with the latest pick
   const current = picked ?? value;
   const options = [...new Set<BusinessStatus>([...MANUAL_BUSINESS_STATUSES, value])];
   return (

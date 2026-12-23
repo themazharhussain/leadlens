@@ -43,7 +43,8 @@ export class OpportunitiesController {
         take: q.pageSize,
       }),
       this.prisma.opportunity.count({ where }),
-      this.prisma.opportunity.groupBy({ by: ["service"], where, _count: { _all: true } }),
+      // Counts ignore the service filter so every service chip stays visible while one is selected.
+      this.prisma.opportunity.groupBy({ by: ["service"], where: { ...where, service: undefined }, _count: { _all: true } }),
     ]);
     return {
       items: items.map(toOpportunity),

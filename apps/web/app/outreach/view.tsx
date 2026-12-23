@@ -38,12 +38,19 @@ export function OutreachView() {
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : list.data.items.length === 0 ? (
+        filters.q || filters.status ? (
+          <EmptyState
+            title="No drafts match these filters"
+            action={<Button variant="outline" onClick={() => set({ q: null, status: null })}>Clear filters</Button>}
+          />
+        ) : (
         <EmptyState
           icon={Mail}
           title="No drafts yet"
           description="Open a qualified lead and use the Outreach tab to generate a draft from its analysis."
           action={<Button asChild><Link href="/leads">Qualified leads</Link></Button>}
         />
+        )
       ) : (
         <>
           <div className="space-y-4">

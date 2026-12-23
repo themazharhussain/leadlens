@@ -230,7 +230,7 @@ export function DiscoverView() {
           {provider && (
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[15px] font-bold"><Info className="size-4 text-muted-foreground" /> What {shortName} can and can't do</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-[15px] font-bold"><Info className="size-4 text-muted-foreground" /> What {shortName} can and can&apos;t do</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-xs text-muted-foreground">
@@ -241,14 +241,15 @@ export function DiscoverView() {
           )}
         </div>
 
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col">
           {search.isPending ? (
             <LoadingRows rows={8} />
           ) : !result ? (
-            <EmptyState icon={Compass} title="Search for businesses" description="Results appear here. Pick the ones you want, then add them to LeadLens to analyse their websites." />
+            <EmptyState className="flex-1" icon={Compass} title="Search for businesses" description="Results appear here. Pick the ones you want, then add them to LeadLens to analyse their websites." />
           ) : candidates.length === 0 ? (
-            <div className="space-y-3">
+            <div className="flex flex-1 flex-col gap-3">
               <EmptyState
+                className="flex-1"
                 title="No businesses found"
                 description={`${SHORT_NAMES[result.provider] ?? "The provider"} returned nothing for these filters. Try a broader industry, fewer keywords${result.provider === "google-places" ? ", or turn off “No website only”" : ", or only a country"}.`}
               />

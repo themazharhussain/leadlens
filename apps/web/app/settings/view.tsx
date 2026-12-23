@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type IntegrationStatus, SERVICE_LABELS, SERVICE_TYPES, type ScoringWeights, type Settings, settingsSchema } from "@leadlens/shared";
 import { CheckCircle2, CircleAlert, PlugZap, RotateCcw, Save } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 import { Confirm } from "@/components/confirm";
 import { PageHeader } from "@/components/page-header";
@@ -33,9 +33,12 @@ export function SettingsView() {
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ["settings"], queryFn: () => api.get<SettingsResponse>("/settings") });
   const [draft, setDraft] = useState<Settings | null>(null);
-  useEffect(() => {
+  // Reset the form whenever fresh settings arrive from the server.
+  const [loaded, setLoaded] = useState(query.data);
+  if (query.data !== loaded) {
+    setLoaded(query.data);
     if (query.data) setDraft(query.data.settings);
-  }, [query.data]);
+  }
 
   const save = useMutation({
     mutationFn: (s: Settings) => api.put<{ settings: Settings }>("/settings", s),
@@ -98,7 +101,7 @@ export function SettingsView() {
           </Row>
           <Row label="Model">
             <Select value={s.claudeModel} onValueChange={(v) => up("claudeModel", v)}>
-              <SelectTrigger className="w-64"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-80 max-w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {query.data.models.map((m) => <SelectItem key={m.id} value={m.id}>{m.label}</SelectItem>)}
               </SelectContent>

@@ -77,15 +77,17 @@ export function OpportunitiesView() {
           options={PRIORITIES.map((p) => ({ value: p, label: humanize(p) }))}
         />
       </div>
-      {list.data && list.data.byService.length > 0 && !filters.service && (
+      {list.data && list.data.byService.length > 0 && (
         <div className="mb-5 flex flex-wrap gap-2">
           {list.data.byService.map((s) => (
             <button
               key={s.service}
               type="button"
-              onClick={() => set({ service: s.service })}
+              aria-pressed={filters.service === s.service}
+              onClick={() => set({ service: filters.service === s.service ? null : s.service })}
               className={cn(
                 "rounded-[5px] border border-border px-3 py-1 text-xs text-brand-text-2 hover:border-primary hover:text-primary",
+                filters.service === s.service && "border-primary bg-primary/10 text-primary",
               )}
             >
               {SERVICE_LABELS[s.service]}{" "}
@@ -164,7 +166,7 @@ export function OpportunitiesView() {
                     <li>+{o.evidence.length - 3} more</li>
                   )}
                 </ul>
-                <div className="mt-4 flex justify-end">
+                <div className="mt-auto flex justify-end pt-4">
                   <Button size="sm" variant="outline" asChild>
                     <Link href={`/reports/${o.analysisId}#s9`}>
                       <FileText /> Evidence in report

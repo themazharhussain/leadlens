@@ -211,13 +211,13 @@ export function LeadsView() {
                   <TableHead className="hidden md:table-cell">
                     Priority
                   </TableHead>
-                  <TableHead className="hidden lg:table-cell">
+                  <TableHead className="hidden xl:table-cell">
                     Main problem
                   </TableHead>
-                  <TableHead className="hidden xl:table-cell">
+                  <TableHead className="hidden 2xl:table-cell">
                     Recommended service
                   </TableHead>
-                  <TableHead className="hidden xl:table-cell">
+                  <TableHead className="hidden min-[1400px]:table-cell">
                     Contact
                   </TableHead>
                   <TableHead>Status</TableHead>
@@ -249,17 +249,17 @@ export function LeadsView() {
                     <TableCell className="hidden md:table-cell">
                       <LeadPriorityBadge priority={l.leadPriority} />
                     </TableCell>
-                    <TableCell className="hidden max-w-72 lg:table-cell">
+                    <TableCell className="hidden max-w-60 xl:table-cell">
                       <span className="line-clamp-2 text-sm text-brand-text-2">
                         {l.mainProblem ?? "—"}
                       </span>
                     </TableCell>
-                    <TableCell className="hidden xl:table-cell text-brand-text-2">
+                    <TableCell className="hidden text-brand-text-2 2xl:table-cell">
                       {l.recommendedService
                         ? SERVICE_LABELS[l.recommendedService]
                         : "—"}
                     </TableCell>
-                    <TableCell className="hidden max-w-48 xl:table-cell">
+                    <TableCell className="hidden max-w-44 min-[1400px]:table-cell">
                       <span className="block truncate text-xs text-brand-text-2">
                         {l.email ?? "—"}
                       </span>

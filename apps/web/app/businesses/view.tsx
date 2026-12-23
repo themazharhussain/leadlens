@@ -12,7 +12,7 @@ import {
 } from "@leadlens/shared";
 import { ArrowDown, ArrowUp, Building2, ChevronDown, Download, FileUp, Plus, ScanSearch, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { LeadPriorityBadge, ScoreBar, StatusBadge } from "@/components/badges";
 import { BusinessFormDialog } from "@/components/business-form";
@@ -37,23 +37,19 @@ type Facets = { industries: string[]; countries: string[]; cities: string[] };
 
 export function BusinessesView() {
   const { get, set } = useUrlState();
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [picked, setSelected] = useState<Set<string>>(new Set());
   const [creating, setCreating] = useState(false);
   const [importing, setImporting] = useState(false);
   const qc = useQueryClient();
   const analyse = useStartAnalysis();
 
-  // Deep links from the dashboard: /businesses?new=1 and ?import=1
-  useEffect(() => {
-    if (get("new")) {
-      setCreating(true);
-      set({ new: null }, { resetPage: false });
-    }
-    if (get("import")) {
-      setImporting(true);
-      set({ import: null }, { resetPage: false });
-    }
-  }, [get, set]);
+  // Deep links from the dashboard (/businesses?new=1 and ?import=1) open the dialogs; closing clears the param.
+  const createOpen = creating || Boolean(get("new"));
+  const importOpen = importing || Boolean(get("import"));
+  const closeDeepLink = (key: "new" | "import", setter: (o: boolean) => void) => (o: boolean) => {
+    setter(o);
+    if (!o && get(key)) set({ [key]: null }, { resetPage: false });
+  };
 
   const filters = {
     q: get("q"),
@@ -77,9 +73,9 @@ export function BusinessesView() {
   });
   const facets = useQuery({ queryKey: ["businesses", "facets"], queryFn: () => api.get<Facets>("/businesses/facets") });
 
-  // Drop selections that are no longer on screen.
+  // Only selections still on screen count.
   const ids = useMemo(() => new Set(list.data?.items.map((b) => b.id) ?? []), [list.data]);
-  useEffect(() => setSelected((s) => new Set([...s].filter((id) => ids.has(id)))), [ids]);
+  const selected = useMemo(() => new Set([...picked].filter((id) => ids.has(id))), [picked, ids]);
 
   const invalidate = () => {
     for (const k of ["businesses", "dashboard", "leads"]) qc.invalidateQueries({ queryKey: [k] });
@@ -110,14 +106,7 @@ export function BusinessesView() {
     if (filters.sort === field) set({ order: filters.order === "asc" ? "desc" : "asc" });
     else set({ sort: field, order: field === "name" ? "asc" : "desc" });
   }
-  const SortHead = ({ field, children, className }: { field: string; children: React.ReactNode; className?: string }) => (
-    <TableHead className={className}>
-      <button type="button" onClick={() => toggleSort(field)} className="inline-flex items-center gap-1 hover:text-foreground">
-        {children}
-        {filters.sort === field && (filters.order === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
-      </button>
-    </TableHead>
-  );
+  const sortProps = { sort: filters.sort, order: filters.order, onSort: toggleSort };
 
   return (
     <>
@@ -207,7 +196,7 @@ export function BusinessesView() {
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
       ) : items.length === 0 ? (
         anyFilter ? (
-          <EmptyState title="No businesses match these filters" action={<Button variant="outline" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null, contact: null })}>Clear filters</Button>} />
+          <EmptyState title="No businesses match these filters" description={filters.status === "ARCHIVED" ? undefined : "Archived businesses are hidden unless you filter by the Archived status."} action={<Button variant="outline" onClick={() => set({ q: null, status: null, priority: null, industry: null, country: null, hasWebsite: null, contact: null })}>Clear filters</Button>} />
         ) : (
           <EmptyState
             icon={Building2}
@@ -235,15 +224,15 @@ export function BusinessesView() {
                       aria-label="Select all on this page"
                     />
                   </TableHead>
-                  <SortHead field="name">Business</SortHead>
-                  <TableHead className="hidden md:table-cell">Industry</TableHead>
-                  <TableHead className="hidden lg:table-cell">Location</TableHead>
+                  <SortHead {...sortProps} field="name">Business</SortHead>
+                  <TableHead className="hidden xl:table-cell">Industry</TableHead>
+                  <TableHead className="hidden min-[1400px]:table-cell">Location</TableHead>
                   <TableHead className="hidden lg:table-cell">Contact</TableHead>
-                  <TableHead className="hidden xl:table-cell">Google rating</TableHead>
-                  <SortHead field="status">Status</SortHead>
-                  <SortHead field="leadScore">Score</SortHead>
-                  <TableHead className="hidden xl:table-cell">Priority</TableHead>
-                  <SortHead field="lastAnalysedAt" className="hidden lg:table-cell">Analysed</SortHead>
+                  <TableHead className="hidden min-[1400px]:table-cell">Google rating</TableHead>
+                  <SortHead {...sortProps} field="status">Status</SortHead>
+                  <SortHead {...sortProps} field="leadScore">Score</SortHead>
+                  <TableHead className="hidden 2xl:table-cell">Priority</TableHead>
+                  <SortHead {...sortProps} field="lastAnalysedAt" className="hidden xl:table-cell">Analysed</SortHead>
                 </TableRow>
               </TableHeader>
               <TableBody className={list.isPlaceholderData ? "opacity-60" : undefined}>
@@ -263,24 +252,24 @@ export function BusinessesView() {
                         aria-label={`Select ${b.name}`}
                       />
                     </TableCell>
-                    <TableCell className="max-w-72">
+                    <TableCell className="max-w-40 sm:max-w-72">
                       <Link href={`/businesses/${b.id}`} className="block truncate font-semibold hover:text-primary">
                         {b.name}
                       </Link>
                       <span className="block truncate text-xs text-muted-foreground">{b.domain ?? "No website"}</span>
                     </TableCell>
-                    <TableCell className="hidden text-brand-text-2 md:table-cell">{b.industry ?? "—"}</TableCell>
-                    <TableCell className="hidden text-brand-text-2 lg:table-cell">{[b.city, b.country].filter(Boolean).join(", ") || "—"}</TableCell>
+                    <TableCell className="hidden max-w-36 truncate text-brand-text-2 xl:table-cell">{b.industry ?? "—"}</TableCell>
+                    <TableCell className="hidden text-brand-text-2 min-[1400px]:table-cell">{[b.city, b.country].filter(Boolean).join(", ") || "—"}</TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <ContactLinks name={b.name} phone={b.phone} email={b.email} sourceUrl={b.sourceUrl} socialProfiles={b.socialProfiles} />
                     </TableCell>
-                    <TableCell className="hidden xl:table-cell">
+                    <TableCell className="hidden min-[1400px]:table-cell">
                       <GoogleRating rating={b.googleRating} reviewCount={b.googleReviewCount} mapsUrl={b.sourceUrl} />
                     </TableCell>
                     <TableCell><StatusBadge status={b.status} /></TableCell>
                     <TableCell><ScoreBar score={b.leadScore} /></TableCell>
-                    <TableCell className="hidden xl:table-cell"><LeadPriorityBadge priority={b.leadPriority} /></TableCell>
-                    <TableCell className="hidden text-muted-foreground lg:table-cell">{formatDate(b.lastAnalysedAt)}</TableCell>
+                    <TableCell className="hidden 2xl:table-cell"><LeadPriorityBadge priority={b.leadPriority} /></TableCell>
+                    <TableCell className="hidden text-muted-foreground xl:table-cell">{formatDate(b.lastAnalysedAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -290,8 +279,19 @@ export function BusinessesView() {
         </>
       )}
 
-      <BusinessFormDialog open={creating} onOpenChange={setCreating} />
-      <ImportCsvDialog open={importing} onOpenChange={setImporting} />
+      <BusinessFormDialog open={createOpen} onOpenChange={closeDeepLink("new", setCreating)} />
+      <ImportCsvDialog open={importOpen} onOpenChange={closeDeepLink("import", setImporting)} />
     </>
+  );
+}
+
+function SortHead({ field, sort, order, onSort, children, className }: { field: string; sort: string; order: string; onSort: (field: string) => void; children: React.ReactNode; className?: string }) {
+  return (
+    <TableHead className={className}>
+      <button type="button" onClick={() => onSort(field)} className="inline-flex items-center gap-1 hover:text-foreground">
+        {children}
+        {sort === field && (order === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
+      </button>
+    </TableHead>
   );
 }

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { OutreachDraftRecord, Paginated } from "@leadlens/shared";
 import { Check, Copy, MailCheck, RefreshCw, Save, Sparkles, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Pill } from "@/components/badges";
 import { Confirm } from "@/components/confirm";
@@ -74,10 +74,13 @@ export function DraftEditor({ draft, showBusiness }: { draft: OutreachDraftRecor
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState(draft.body);
   const [copied, setCopied] = useState(false);
-  useEffect(() => {
+  // Take the server's text whenever the saved draft changes.
+  const [shown, setShown] = useState(draft);
+  if (draft.subject !== shown.subject || draft.body !== shown.body) {
+    setShown(draft);
     setSubject(draft.subject);
     setBody(draft.body);
-  }, [draft.subject, draft.body]);
+  }
   const qc = useQueryClient();
   const dirty = subject !== draft.subject || body !== draft.body;
 
@@ -161,7 +164,7 @@ export function DraftEditor({ draft, showBusiness }: { draft: OutreachDraftRecor
           onConfirm={() => remove.mutate()}
         />
       </div>
-      <p className="text-xs text-muted-foreground">LeadLens never sends email. Copy the draft into your own email client when you're ready.</p>
+      <p className="text-xs text-muted-foreground">LeadLens never sends email. Copy the draft into your own email client when you&apos;re ready.</p>
     </div>
   );
 }

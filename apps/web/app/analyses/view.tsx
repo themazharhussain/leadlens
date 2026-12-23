@@ -5,6 +5,7 @@ import { type AnalysisSummary, type BusinessSummary, type Paginated } from "@lea
 import { FileText, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { Pill, ScoreBar } from "@/components/badges";
+import { Confirm } from "@/components/confirm";
 import { FilterSelect } from "@/components/filter-select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
@@ -45,10 +46,18 @@ export function AnalysesView() {
         title="Website Analysis"
         description="Each analysis crawls the site in a sandboxed browser, captures screenshots, runs automated checks and (if configured) asks Claude for an evidence-based review."
         actions={
-          <Button onClick={() => analyse.mutate(waitingIds)} disabled={!waitingIds.length || analyse.isPending}>
-            {analyse.isPending ? <Spinner /> : <ScanSearch />}
-            {waiting.data && waiting.data.total > 0 ? `Analyse ${waitingIds.length} new business${waitingIds.length === 1 ? "" : "es"}` : "No new businesses to analyse"}
-          </Button>
+          <Confirm
+            title={`Analyse ${waitingIds.length} business${waitingIds.length === 1 ? "" : "es"}?`}
+            description="Each one is crawled in a sandboxed browser and, if Claude is configured, reviewed by Claude, which uses API credit. You can pause or cancel jobs in the Job Queue."
+            confirmLabel="Queue analyses"
+            onConfirm={() => analyse.mutate(waitingIds)}
+            trigger={
+              <Button disabled={!waitingIds.length || analyse.isPending}>
+                {analyse.isPending ? <Spinner /> : <ScanSearch />}
+                {waiting.data && waiting.data.total > 0 ? `Analyse ${waitingIds.length} new business${waitingIds.length === 1 ? "" : "es"}` : "No new businesses to analyse"}
+              </Button>
+            }
+          />
         }
       />
       <div className="mb-4 flex gap-2">

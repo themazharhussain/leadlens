@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -96,18 +96,12 @@ function ApiStatus() {
   );
 }
 
-export function Footer() {
-  return (
-    <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 px-6 py-5 text-xs text-muted-foreground lg:px-10">
-      <span>LeadLens · local prospecting workspace</span>
-    </footer>
-  );
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
+  // The menu belongs to the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (o: boolean) => setOpenOn(o ? pathname : null);
 
   return (
     <div className="flex min-h-dvh">
@@ -146,7 +140,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Sheet>
 
         <main className="mx-auto w-full max-w-[2200px] flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">{children}</main>
-        <Footer />
       </div>
     </div>
   );

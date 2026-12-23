@@ -7,7 +7,12 @@ import { Input } from "@/components/ui/input";
 /** Search box that updates its owner after the user stops typing. */
 export function SearchInput({ value, onChange, placeholder = "Search…", className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
+  // Follow outside changes to the value (e.g. "Clear filters").
+  const [outside, setOutside] = useState(value);
+  if (value !== outside) {
+    setOutside(value);
+    setText(value);
+  }
   useEffect(() => {
     if (text === value) return;
     const t = setTimeout(() => onChange(text), 300);
