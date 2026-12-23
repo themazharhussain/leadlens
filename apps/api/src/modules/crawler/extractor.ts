@@ -48,6 +48,34 @@ const SOCIAL_HOSTS: Record<string, RegExp> = {
   tiktok: /(^|\.)tiktok\.com$/,
 };
 
+/**
+ * True when a social URL points at an account/page, not a share button, a single post, a video or a login page.
+ * Only profiles are worth keeping as "their Facebook page".
+ */
+export function isSocialProfile(network: string, url: URL): boolean {
+  const path = url.pathname.replace(/\/+$/, "");
+  const first = path.split("/")[1]?.toLowerCase() ?? "";
+  if (!first) return false; // the network's homepage
+  switch (network) {
+    case "facebook":
+      if (first === "profile.php") return url.searchParams.has("id");
+      if (first === "pages" || first === "people") return path.split("/").length >= 3;
+      return !["sharer", "sharer.php", "share", "share.php", "dialog", "plugins", "tr", "login", "login.php", "hashtag", "watch", "photo", "photo.php", "events", "groups", "help", "policies", "privacy", "legal", "business", "home.php", "l.php", "story.php", "permalink.php"].includes(first);
+    case "instagram":
+      return !["p", "reel", "reels", "tv", "explore", "accounts", "stories", "direct", "about", "legal"].includes(first);
+    case "twitter":
+      return !["intent", "share", "home", "hashtag", "search", "i", "login", "explore", "settings", "tos", "privacy"].includes(first) && !path.includes("/status/");
+    case "linkedin":
+      return ["company", "in", "school", "showcase"].includes(first) && path.split("/").length >= 3;
+    case "youtube":
+      return first.startsWith("@") || ["channel", "c", "user"].includes(first);
+    case "tiktok":
+      return first.startsWith("@") && !path.includes("/video/");
+    default:
+      return true;
+  }
+}
+
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,24}\b/gi;
 const IGNORED_EMAIL = /\.(png|jpe?g|gif|webp|svg)$|@(sentry|example|domain|email)\./i;
 
@@ -123,7 +151,7 @@ export function extractPage(html: string, pageUrl: string): ExtractedPage {
     if (!url || !/^https?:$/.test(url.protocol)) return;
     url.hash = "";
     for (const [name, re] of Object.entries(SOCIAL_HOSTS)) {
-      if (re.test(url.hostname) && !socials[name]) socials[name] = url.toString();
+      if (re.test(url.hostname) && !socials[name] && isSocialProfile(name, url)) socials[name] = url.toString();
     }
     (sameSite(url.hostname, host) ? internal : external).push(url.toString());
   });

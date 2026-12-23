@@ -417,6 +417,14 @@ export class AnalysisPipeline {
     await this.prisma.websiteAnalysis.update({ where: { id: analysisId }, data: { status: "COMPLETED", completedAt: new Date() } });
 
     const fresh = await this.prisma.business.findUniqueOrThrow({ where: { id: business.id } });
+    // Social profiles linked from the business's own site fill gaps; links the user or a provider already saved win.
+    const savedSocials = (fresh.socialProfiles as Record<string, string> | null) ?? {};
+    const foundSocials: Record<string, string> = {};
+    for (const p of pages) {
+      for (const [network, url] of Object.entries(p.contacts.socials)) {
+        if (!savedSocials[network] && !foundSocials[network]) foundSocials[network] = url;
+      }
+    }
     await this.prisma.business.update({
       where: { id: business.id },
       data: {
@@ -427,9 +435,14 @@ export class AnalysisPipeline {
         // Fill gaps with contact details published on the business's own site.
         email: fresh.email ?? siteEmails.find((e) => websiteUrl && e.endsWith(`@${new URL(websiteUrl).hostname.replace(/^www\./, "")}`)) ?? siteEmails[0] ?? null,
         phone: fresh.phone ?? sitePhones[0] ?? null,
+        ...(Object.keys(foundSocials).length ? { socialProfiles: { ...savedSocials, ...foundSocials } } : {}),
         status: LATE_STATUSES.includes(fresh.status) ? fresh.status : result.priority === "NOT_QUALIFIED" ? "NOT_QUALIFIED" : "QUALIFIED",
       },
     });
+    if (Object.keys(foundSocials).length) {
+      const names = Object.keys(foundSocials).map((k) => k.charAt(0).toUpperCase() + k.slice(1));
+      await this.activity.log("business.socials-found", `Saved ${names.join(", ")} link${names.length === 1 ? "" : "s"} found on ${business.name}'s website`, business.id);
+    }
     await this.activity.log(
       "analysis.completed",
       `Analysed ${business.name}: score ${result.total} (${result.priority.toLowerCase().replace("_", " ")}), ${issues.length} findings, ${opportunities.length} opportunities`,

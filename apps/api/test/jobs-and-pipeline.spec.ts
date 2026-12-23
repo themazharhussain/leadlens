@@ -102,6 +102,9 @@ describe("job queue, analysis pipeline and restart recovery", () => {
     // The business is updated: score, priority, status, and contact details found on its own site.
     const business = await ctx.prisma.business.findUniqueOrThrow({ where: { id: b.id } });
     expect(business).toMatchObject({ latestAnalysisId: job.analysisId, leadScore: detail.leadScore.total, status: "QUALIFIED", email: "hello@rosies.example", phone: "+441130000000" });
+    // The Instagram profile linked from the site is saved; the Facebook share button is not a page, so it isn't.
+    expect(business.socialProfiles).toEqual({ instagram: "https://www.instagram.com/rosiesbakery/" });
+    expect(await ctx.prisma.activityLog.count({ where: { businessId: b.id, type: "business.socials-found" } })).toBe(1);
 
     // Claude saw the screenshots and evidence; usage was recorded.
     const sent = claude.parse.mock.calls.at(-1)![0] as { messages: { content: { type: string }[] }[] };

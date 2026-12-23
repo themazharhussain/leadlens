@@ -1,4 +1,4 @@
-import { extractPage, rankInternalLinks } from "./extractor.js";
+import { extractPage, isSocialProfile, rankInternalLinks } from "./extractor.js";
 import { isAllowedByRobots, parseRobots } from "./robots.js";
 
 const HTML = `<!doctype html><html lang="en"><head>
@@ -104,5 +104,37 @@ describe("robots.txt", () => {
   it("uses a group that names our agent over *", () => {
     const own = parseRobots(`User-agent: *\nDisallow: /\n\nUser-agent: LeadLens\nAllow: /`);
     expect(isAllowedByRobots(own, "/anything")).toBe(true);
+  });
+});
+
+describe("isSocialProfile", () => {
+  const ok = (network: string, url: string) => isSocialProfile(network, new URL(url));
+
+  it("keeps account and page links", () => {
+    expect(ok("facebook", "https://www.facebook.com/joesbistro/")).toBe(true);
+    expect(ok("facebook", "https://www.facebook.com/profile.php?id=1000123")).toBe(true);
+    expect(ok("facebook", "https://www.facebook.com/pages/Joes-Bistro/123456")).toBe(true);
+    expect(ok("instagram", "https://instagram.com/joesbistro")).toBe(true);
+    expect(ok("twitter", "https://x.com/joesbistro")).toBe(true);
+    expect(ok("linkedin", "https://www.linkedin.com/company/joes-bistro")).toBe(true);
+    expect(ok("youtube", "https://www.youtube.com/@joesbistro")).toBe(true);
+    expect(ok("tiktok", "https://www.tiktok.com/@joesbistro")).toBe(true);
+  });
+
+  it("skips share buttons, single posts, videos, logins and bare homepages", () => {
+    expect(ok("facebook", "https://www.facebook.com/sharer/sharer.php?u=https://joes.example")).toBe(false);
+    expect(ok("facebook", "https://www.facebook.com/")).toBe(false);
+    expect(ok("facebook", "https://www.facebook.com/profile.php")).toBe(false);
+    expect(ok("instagram", "https://www.instagram.com/p/Cx12abc/")).toBe(false);
+    expect(ok("twitter", "https://twitter.com/intent/tweet?text=hi")).toBe(false);
+    expect(ok("twitter", "https://twitter.com/joesbistro/status/123")).toBe(false);
+    expect(ok("linkedin", "https://www.linkedin.com/shareArticle?url=x")).toBe(false);
+    expect(ok("youtube", "https://www.youtube.com/watch?v=abc")).toBe(false);
+    expect(ok("tiktok", "https://www.tiktok.com/@joes/video/123")).toBe(false);
+  });
+
+  it("ignores a share button that comes before the real profile link", () => {
+    const html = `<a href="https://www.facebook.com/sharer/sharer.php?u=x">Share</a><a href="https://www.facebook.com/joesbistro">Facebook</a>`;
+    expect(extractPage(html, "https://joes.example/").contacts.socials.facebook).toBe("https://www.facebook.com/joesbistro");
   });
 });
