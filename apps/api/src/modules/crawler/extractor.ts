@@ -1,4 +1,6 @@
+import type { DetectedTechnology } from "@leadlens/shared";
 import * as cheerio from "cheerio";
+import { detectTechnologies, techLabel } from "./tech-detect.js";
 
 /** Everything we learn from one page's HTML. Pure function of (html, url): easy to test. */
 export interface ExtractedPage {
@@ -17,6 +19,7 @@ export interface ExtractedPage {
   navigation: { label: string; href: string }[];
   signals: PageSignals;
   technologies: string[];
+  techStack: DetectedTechnology[];
   copyrightYear: number | null;
   outdatedMarkup: string[];
 }
@@ -91,7 +94,6 @@ export function extractPage(html: string, pageUrl: string): ExtractedPage {
   const hasViewportMeta = $('meta[name="viewport" i]').length > 0;
   const lang = $("html").attr("lang")?.trim() || null;
   const canonical = $('link[rel="canonical" i]').attr("href") ?? null;
-  const generator = $('meta[name="generator" i]').attr("content") ?? "";
 
   const headings = {
     h1: $("h1").map((_, el) => clean($(el).text())).get().filter(Boolean).slice(0, 10),
@@ -157,18 +159,8 @@ export function extractPage(html: string, pageUrl: string): ExtractedPage {
   if ($("table[width], td[bgcolor], body[bgcolor]").length >= 3) outdatedMarkup.push("table-based layout attributes (width/bgcolor)");
   if ($("frameset, frame").length) outdatedMarkup.push("<frameset> layout");
 
-  const technologies = new Set<string>();
-  if (generator) technologies.add(clean(generator).slice(0, 60));
-  if (/wp-content|wp-includes/i.test(rawHtml)) technologies.add("WordPress");
-  if (/cdn\.shopify\.com/i.test(rawHtml)) technologies.add("Shopify");
-  if (/static\.wixstatic\.com|wix\.com/i.test(rawHtml)) technologies.add("Wix");
-  if (/squarespace\.com|static1\.squarespace/i.test(rawHtml)) technologies.add("Squarespace");
-  if (/webflow\.(com|io)/i.test(rawHtml)) technologies.add("Webflow");
-  if (/joomla/i.test(generator)) technologies.add("Joomla");
-  if (/_next\/static/i.test(rawHtml)) technologies.add("Next.js");
-  const jq = rawHtml.match(/jquery[.-]?(\d+\.\d+(?:\.\d+)?)(?:\.min)?\.js/i);
-  if (jq) technologies.add(`jQuery ${jq[1]}`);
-  else if (/jquery(\.min)?\.js/i.test(rawHtml)) technologies.add("jQuery");
+  // Markup-only detection here; the crawler adds response headers and runtime markers.
+  const techStack = detectTechnologies({ html: rawHtml });
 
   // Visible text: drop non-content elements.
   $("script, style, noscript, svg, template, iframe").remove();
@@ -212,7 +204,8 @@ export function extractPage(html: string, pageUrl: string): ExtractedPage {
     },
     navigation,
     signals: { ...signals, contactForm, matched },
-    technologies: [...technologies],
+    technologies: techStack.map(techLabel),
+    techStack,
     copyrightYear,
     outdatedMarkup,
   };

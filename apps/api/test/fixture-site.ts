@@ -51,9 +51,12 @@ export async function startFixtureSite() {
           layout("Shop", `<h1>Shop</h1>${["a", "b", "c", "d", "e", "gone"].map((p) => `<a href="/shop/${p}">Product ${p}</a>`).join(" ")}`),
         );
       case "/":
-        return html(200, HOME);
+        // Dated server software, visible only in the response headers and cookie.
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", server: "Apache/2.4.29 (Ubuntu)", "x-powered-by": "PHP/7.4.33", "set-cookie": "PHPSESSID=abc123; path=/" });
+        return res.end(HOME);
       case "/about":
-        return html(200, layout("About us", "<h1>About Rosie</h1><p>Family bakery since 1998, run by Rosie and her daughters on the high street.</p>"));
+        // A React-rendered page: only the running page reveals it (React internals on a DOM node).
+        return html(200, layout("About us", `<div id="root"><h1>About Rosie</h1><p>Family bakery since 1998, run by Rosie and her daughters on the high street.</p></div><script>document.getElementById("root")["__reactContainer$x1"] = {}; window.React = { version: "18.2.0" };</script>`));
       case "/contact":
         return html(200, layout("Contact", `<h1>Contact</h1><form><input type="email" name="email"><textarea name="message"></textarea></form><a href="mailto:hello@rosies.example">Email</a>`));
       case "/private":

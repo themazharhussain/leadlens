@@ -134,9 +134,50 @@ export interface CrawlSummary {
   consoleErrors: string[];
   brokenLinks: { url: string; status: number | null; foundOn: string }[];
   checkedLinks: number;
+  /** Names (with versions where known) of the detected technologies, e.g. "WordPress 6.4.2". */
   technologies: string[];
+  /** Each detected technology with its category and the evidence it was detected from. Optional: older analyses lack it. */
+  techStack?: DetectedTechnology[];
   copyrightYear: number | null;
   error: string | null;
+}
+
+export const TECH_CATEGORIES = [
+  "CMS",
+  "SITE_BUILDER",
+  "ECOMMERCE",
+  "FRONTEND_FRAMEWORK",
+  "BACKEND",
+  "SERVER",
+  "HOSTING",
+  "PAGE_BUILDER",
+  "UI_LIBRARY",
+  "ANALYTICS",
+  "OTHER",
+] as const;
+export type TechCategory = (typeof TECH_CATEGORIES)[number];
+
+export const TECH_CATEGORY_LABELS: Record<TechCategory, string> = {
+  CMS: "CMS",
+  SITE_BUILDER: "Site builder",
+  ECOMMERCE: "E-commerce",
+  FRONTEND_FRAMEWORK: "Frontend",
+  BACKEND: "Backend",
+  SERVER: "Web server",
+  HOSTING: "Hosting / CDN",
+  PAGE_BUILDER: "Page builder",
+  UI_LIBRARY: "Libraries",
+  ANALYTICS: "Analytics & tags",
+  OTHER: "Other",
+};
+
+/** A technology seen on the site. Every entry is backed by something observed: a header, markup, a script or a runtime marker. */
+export interface DetectedTechnology {
+  name: string;
+  category: TechCategory;
+  version: string | null;
+  /** What it was detected from, e.g. 'Header x-powered-by: PHP/7.4.33'. */
+  evidence: string;
 }
 
 export interface AiAssessmentRecord {
@@ -266,6 +307,8 @@ export interface LeadRow extends BusinessSummary {
   mainProblem: string | null;
   recommendedService: ServiceType | null;
   analysisDate: string | null;
+  /** Main platform/framework names from the latest analysis (CMS, site builder, e-commerce, frontend, backend). */
+  builtWith: string[];
 }
 
 export interface OutreachDraftRecord {

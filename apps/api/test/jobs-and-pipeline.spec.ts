@@ -81,7 +81,8 @@ describe("job queue, analysis pipeline and restart recovery", () => {
     expect(detail.pagesCrawled).toBeGreaterThanOrEqual(2);
     expect(detail.screenshots.map((s: { kind: string }) => s.kind)).toEqual(expect.arrayContaining(["DESKTOP", "MOBILE"]));
     const codes = detail.issues.map((i: { code: string | null }) => i.code);
-    expect(codes).toEqual(expect.arrayContaining(["no-https", "no-viewport-meta", "broken-links", "broken-images", "outdated-copyright", "outdated-technology"]));
+    expect(codes).toEqual(expect.arrayContaining(["no-https", "no-viewport-meta", "broken-links", "broken-images", "outdated-copyright", "outdated-technology", "unsupported-software"]));
+    expect(detail.issues.find((i: { code: string | null }) => i.code === "unsupported-software").evidence).toContain("PHP 7.4.33");
     const aiIssue = detail.issues.find((i: { source: string }) => i.source === "AI");
     expect(aiIssue).toMatchObject({ title: "Cake orders need a phone call", confidence: 0.9 });
     expect(aiIssue.screenshotId).toBe(detail.screenshots.find((s: { kind: string }) => s.kind === "DESKTOP").id);

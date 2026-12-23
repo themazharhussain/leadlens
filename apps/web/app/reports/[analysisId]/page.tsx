@@ -8,6 +8,7 @@ import { useParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { Pill, PriorityBadge, ServiceBadge, SeverityBadge } from "@/components/badges";
 import { ScoreBreakdown } from "@/components/score-breakdown";
+import { TechStack } from "@/components/tech-stack";
 import { ErrorState, LoadingRows } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -285,7 +286,7 @@ function WebsiteOverview({ a }: { a: AnalysisDetail }) {
         ["Meta description", home?.metaDescription],
         ["Load time", c.timing ? `${formatMs(c.timing.loadMs)} (first byte ${formatMs(c.timing.ttfbMs)}) · ${c.timing.requestCount} requests · ${formatBytes(c.timing.transferBytes)}` : null],
         ["Mobile", c.mobile ? `${c.mobile.hasViewportMeta ? "Has" : "No"} viewport tag · layout ${c.mobile.viewportWidthPx}px wide${c.mobile.horizontalOverflowPx > 0 ? ` · scrolls sideways by ${c.mobile.horizontalOverflowPx}px` : ""}` : null],
-        ["Technology", c.technologies.length ? c.technologies.join(", ") : null],
+        ["Built with", c.techStack?.length || c.technologies.length ? <TechStack summary={c} /> : null],
         ["Copyright year", c.copyrightYear],
         ["Pages crawled", `${a.pagesCrawled}${c.robotsAllowed ? "" : " (robots.txt limited the crawl)"}`],
       ]}

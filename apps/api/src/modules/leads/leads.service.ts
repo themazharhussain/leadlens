@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { BUSINESS_STATUS_LABELS, type BusinessListQuery, LEAD_PRIORITY_LABELS, type LeadRow, SERVICE_LABELS } from "@leadlens/shared";
+import { BUSINESS_STATUS_LABELS, type BusinessListQuery, type CrawlSummary, LEAD_PRIORITY_LABELS, type LeadRow, SERVICE_LABELS, type TechCategory } from "@leadlens/shared";
 import { toCsv } from "../../common/csv.js";
 import { PrismaService } from "../../common/prisma.service.js";
 import { toBusinessSummary } from "../../common/serializers.js";
@@ -20,9 +20,9 @@ export class LeadsService {
     const [issues, opportunities, analyses] = await Promise.all([
       this.prisma.websiteIssue.findMany({ where: { analysisId: { in: analysisIds } }, select: { analysisId: true, title: true, severity: true, confidence: true } }),
       this.prisma.opportunity.findMany({ where: { analysisId: { in: analysisIds } }, select: { analysisId: true, service: true, priority: true, confidence: true } }),
-      this.prisma.websiteAnalysis.findMany({ where: { id: { in: analysisIds } }, select: { id: true, completedAt: true, createdAt: true } }),
+      this.prisma.websiteAnalysis.findMany({ where: { id: { in: analysisIds } }, select: { id: true, completedAt: true, createdAt: true, crawlSummary: true } }),
     ]);
-    const map = new Map<string, { mainProblem: string | null; recommendedService: LeadRow["recommendedService"]; analysisDate: string | null }>();
+    const map = new Map<string, { mainProblem: string | null; recommendedService: LeadRow["recommendedService"]; analysisDate: string | null; builtWith: string[] }>();
     for (const id of analysisIds) {
       const topIssue = issues.filter((i) => i.analysisId === id).sort((a, b) => SEVERITY[b.severity] - SEVERITY[a.severity] || b.confidence - a.confidence)[0];
       const topOpp = opportunities.filter((o) => o.analysisId === id).sort((a, b) => PRIORITY[b.priority] - PRIORITY[a.priority] || b.confidence - a.confidence)[0];
@@ -31,6 +31,7 @@ export class LeadsService {
         mainProblem: topIssue?.title ?? null,
         recommendedService: topOpp?.service ?? null,
         analysisDate: (a?.completedAt ?? a?.createdAt)?.toISOString() ?? null,
+        builtWith: builtWith(a?.crawlSummary as CrawlSummary | null | undefined),
       });
     }
     return map;
@@ -42,7 +43,7 @@ export class LeadsService {
     const extra = await this.enrich(ids);
     const items: LeadRow[] = page.items.map((b) => ({
       ...b,
-      ...(extra.get(b.latestAnalysisId ?? "") ?? { mainProblem: null, recommendedService: null, analysisDate: null }),
+      ...(extra.get(b.latestAnalysisId ?? "") ?? { mainProblem: null, recommendedService: null, analysisDate: null, builtWith: [] }),
     }));
     return { ...page, items };
   }
@@ -63,6 +64,7 @@ export class LeadsService {
         leadPriority: row.leadPriority ? LEAD_PRIORITY_LABELS[row.leadPriority] : null,
         recommendedService: row.recommendedService ? SERVICE_LABELS[row.recommendedService] : null,
         status: BUSINESS_STATUS_LABELS[row.status],
+        builtWith: ("builtWith" in row ? row.builtWith : undefined)?.join(", ") ?? "",
       };
     });
     return toCsv(rows, [
@@ -75,10 +77,20 @@ export class LeadsService {
       { key: "leadPriority", header: "priority" },
       { key: "mainProblem", header: "main problem" },
       { key: "recommendedService", header: "recommended service" },
+      { key: "builtWith", header: "built with" },
       { key: "email", header: "email" },
       { key: "phone", header: "phone" },
       { key: "analysisDate", header: "analysed" },
       { key: "status", header: "status" },
     ]);
   }
+}
+
+const MAIN_TECH: TechCategory[] = ["CMS", "SITE_BUILDER", "ECOMMERCE", "FRONTEND_FRAMEWORK", "BACKEND"];
+
+/** The headline technologies (platform, frameworks, backend) from an analysis, for lists and exports. */
+function builtWith(summary: CrawlSummary | null | undefined): string[] {
+  if (!summary) return [];
+  if (!summary.techStack) return summary.technologies ?? [];
+  return summary.techStack.filter((t) => MAIN_TECH.includes(t.category)).map((t) => (t.version ? `${t.name} ${t.version}` : t.name));
 }

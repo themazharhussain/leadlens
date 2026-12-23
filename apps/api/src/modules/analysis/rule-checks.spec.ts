@@ -43,6 +43,7 @@ const page = (over: Partial<CrawledPage> = {}): CrawledPage => ({
   navigation: [],
   signals: { ecommerce: false, booking: false, liveChat: false, login: false, newsletter: false, contactForm: true, search: false, blog: false, testimonials: false, map: false, whatsapp: false, matched: [] },
   technologies: [],
+  techStack: [],
   copyrightYear: 2026,
   outdatedMarkup: [],
   ...over,

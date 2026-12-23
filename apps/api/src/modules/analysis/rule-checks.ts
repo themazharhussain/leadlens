@@ -1,4 +1,4 @@
-import type { CrawlSummary, IssueCategory, ServiceType, Severity } from "@leadlens/shared";
+import type { CrawlSummary, DetectedTechnology, IssueCategory, ServiceType, Severity } from "@leadlens/shared";
 import type { CrawledPage } from "../crawler/crawler.service.js";
 
 /**
@@ -352,8 +352,15 @@ export function runRuleChecks(ctx: RuleContext): RuleIssue[] {
   }
   const outdated = [...new Set(pages.flatMap((p) => p.outdatedMarkup))];
   const oldJquery = summary.technologies.map((t) => t.match(/^jQuery (\d+)\.(\d+)/)).find((m) => m && (Number(m[1]) < 2 || (Number(m[1]) === 2 && Number(m[2]) < 2)));
-  if (outdated.length || oldJquery) {
-    const parts = [...outdated, ...(oldJquery ? [`jQuery ${oldJquery[1]}.${oldJquery[2]} (released before 2016)`] : [])];
+  const stack = summary.techStack ?? [];
+  const tech = (name: string) => stack.find((t) => t.name === name);
+  const oldFrontend: string[] = [];
+  const angularJs = tech("AngularJS");
+  if (angularJs) oldFrontend.push("AngularJS (official support ended in January 2022)");
+  const bootstrap = tech("Bootstrap");
+  if (bootstrap?.version && Number(bootstrap.version.split(".")[0]) < 4) oldFrontend.push(`Bootstrap ${bootstrap.version} (version 3 support ended in July 2019)`);
+  if (outdated.length || oldJquery || oldFrontend.length) {
+    const parts = [...outdated, ...(oldJquery ? [`jQuery ${oldJquery[1]}.${oldJquery[2]} (released before 2016)`] : []), ...oldFrontend];
     issues.push({
       code: "outdated-technology",
       title: "Built with outdated web technology",
@@ -366,6 +373,21 @@ export function runRuleChecks(ctx: RuleContext): RuleIssue[] {
       suggestedService: "WEBSITE_REDESIGN",
       confidence: 0.8,
       screenshotKind: "DESKTOP",
+    });
+  }
+  const unsupported = unsupportedSoftware(stack, ctx.now ?? new Date());
+  if (unsupported.length) {
+    issues.push({
+      code: "unsupported-software",
+      title: "Runs software that no longer gets security updates",
+      description: "Parts of the site's software are past the end of their security support, so newly found vulnerabilities in them are not fixed.",
+      category: "SECURITY",
+      severity: unsupported.some((u) => u.serious) ? "HIGH" : "MEDIUM",
+      evidence: unsupported.map((u) => `${u.text} [${u.evidence}]`).join("; ") + ".",
+      evidenceUrl: home.url,
+      recommendation: "Update the server and CMS to supported versions, and keep them on a maintenance schedule.",
+      suggestedService: "WEBSITE_MAINTENANCE",
+      confidence: 0.85,
     });
   }
   if (home.wordCount < 80) {
@@ -462,4 +484,33 @@ export function runRuleChecks(ctx: RuleContext): RuleIssue[] {
   }
 
   return issues;
+}
+
+/** End of PHP security support per php.net/supported-versions (the day after the listed date it is unsupported). */
+const PHP_SECURITY_END: Record<string, string> = { "8.0": "2023-11-26", "8.1": "2025-12-31", "8.2": "2026-12-31", "8.3": "2027-12-31", "8.4": "2028-12-31" };
+
+/** Detected software versions that are past their security support. Only versions actually seen on the site are judged. */
+export function unsupportedSoftware(stack: DetectedTechnology[], now: Date): { text: string; evidence: string; serious: boolean }[] {
+  const out: { text: string; evidence: string; serious: boolean }[] = [];
+  const php = stack.find((t) => t.name === "PHP" && t.version);
+  if (php?.version) {
+    const [major, minor = "0"] = php.version.split(".");
+    const branch = `${major}.${minor}`;
+    const end = PHP_SECURITY_END[branch];
+    if (Number(major) < 8) out.push({ text: `PHP ${php.version} (PHP ${major}.x security support has ended)`, evidence: php.evidence, serious: true });
+    else if (end && now > new Date(`${end}T23:59:59Z`)) out.push({ text: `PHP ${php.version} (security support for ${branch} ended on ${end})`, evidence: php.evidence, serious: false });
+  }
+  const wp = stack.find((t) => t.name === "WordPress" && t.version);
+  if (wp?.version && Number(wp.version.split(".")[0]) < 6) {
+    out.push({ text: `WordPress ${wp.version} (released before 2022; current releases are 6.x)`, evidence: wp.evidence, serious: Number(wp.version.split(".")[0]) < 5 });
+  }
+  const joomla = stack.find((t) => t.name === "Joomla" && t.version);
+  if (joomla?.version && Number(joomla.version.split(".")[0]) < 4) {
+    out.push({ text: `Joomla ${joomla.version} (Joomla 3 and older are end of life; Joomla 3 ended in August 2023)`, evidence: joomla.evidence, serious: true });
+  }
+  const drupal = stack.find((t) => t.name === "Drupal" && t.version);
+  if (drupal?.version && Number(drupal.version.split(".")[0]) <= 9) {
+    out.push({ text: `Drupal ${drupal.version} (Drupal ${drupal.version.split(".")[0]} has reached end of life)`, evidence: drupal.evidence, serious: true });
+  }
+  return out;
 }

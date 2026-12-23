@@ -39,6 +39,12 @@ describe("CrawlerService (real Playwright against a local site)", () => {
     expect(summary.timing?.loadMs).toBeGreaterThan(0);
     expect(summary.copyrightYear).toBe(2015);
     expect(summary.technologies).toContain("jQuery 1.7.2");
+    // Headers, cookies and the running page all feed technology detection, each with its evidence.
+    const tech = Object.fromEntries((summary.techStack ?? []).map((t) => [t.name, t]));
+    expect(tech.PHP).toMatchObject({ category: "BACKEND", version: "7.4.33", evidence: "Header x-powered-by: PHP/7.4.33" });
+    expect(tech.Apache).toMatchObject({ category: "SERVER", version: "2.4.29" });
+    expect(tech.React).toMatchObject({ category: "FRONTEND_FRAMEWORK", version: "18.2.0" });
+    expect(tech.WordPress).toBeUndefined();
 
     // robots.txt disallows /private, so it must not be visited.
     expect(pages.map((p) => new URL(p.url).pathname)).not.toContain("/private");

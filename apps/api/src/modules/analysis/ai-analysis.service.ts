@@ -95,7 +95,10 @@ export function buildEvidence(input: AiAnalysisInput): string {
       mobile: input.summary.mobile,
       brokenLinks: input.summary.brokenLinks.length,
       failedRequests: input.summary.failedRequests.length,
-      technologies: input.summary.technologies,
+      // Detected from headers, markup and the running page; each with the evidence it came from.
+      technologies: input.summary.techStack?.length
+        ? input.summary.techStack.map((t) => ({ name: t.version ? `${t.name} ${t.version}` : t.name, category: t.category, evidence: t.evidence }))
+        : input.summary.technologies,
       copyrightYear: input.summary.copyrightYear,
     },
     crawledPages: input.pages.map((p) => ({

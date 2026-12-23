@@ -53,7 +53,8 @@ describe("extractPage", () => {
     expect(page.images).toHaveLength(3);
     expect(page.images.filter((i) => !i.alt)).toHaveLength(2);
     expect(page.navigation.map((n) => n.label)).toEqual(["Home", "About us", "Contact"]);
-    expect(page.technologies).toEqual(expect.arrayContaining(["WordPress 4.2", "WordPress", "jQuery 1.7.2"]));
+    expect(page.technologies).toEqual(expect.arrayContaining(["WordPress 4.2", "jQuery 1.7.2"]));
+    expect(page.techStack.find((t) => t.name === "WordPress")).toMatchObject({ category: "CMS", version: "4.2" });
     expect(page.copyrightYear).toBe(2016);
     expect(page.outdatedMarkup.join(" ")).toMatch(/font/);
     expect(page.outdatedMarkup.join(" ")).toMatch(/center/);

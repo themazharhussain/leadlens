@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import type { CrawlSummary, ScreenshotKind } from "@leadlens/shared";
+import type { CrawlSummary, DetectedTechnology, ScreenshotKind } from "@leadlens/shared";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { BrowserContext, Page, Request } from "playwright";
@@ -7,6 +7,7 @@ import { env } from "../../config/env.js";
 import { BlockedUrlError, HostVerdictCache, assertPublicUrl } from "../websites/url-guard.js";
 import { BrowserManager } from "./browser.manager.js";
 import { type ExtractedPage, extractPage, rankInternalLinks } from "./extractor.js";
+import { detectTechnologies, mergeTechnologies, RUNTIME_PROBE, techLabel } from "./tech-detect.js";
 import { type RobotsRules, isAllowedByRobots, parseRobots } from "./robots.js";
 import { USER_AGENT, safeRequest } from "./safe-http.js";
 
@@ -96,11 +97,13 @@ export class CrawlerService {
       brokenLinks: [],
       checkedLinks: 0,
       technologies: [],
+      techStack: [],
       copyrightYear: null,
       error: null,
     };
     const pages: CrawledPage[] = [];
     const screenshots: CrawlScreenshot[] = [];
+    const techSightings: DetectedTechnology[][] = [];
 
     try {
       await assertPublicUrl(startUrl, this.guardOpts);
@@ -202,7 +205,11 @@ export class CrawlerService {
             failuresInARow = 0;
             statusKnown.add(url);
 
-            const extracted = extractPage(await page.content(), finalUrl);
+            const html = await page.content();
+            const extracted = extractPage(html, finalUrl);
+            // Full technology detection: markup plus this page's response headers and what the running page exposes.
+            const runtime = await page.evaluate(RUNTIME_PROBE).catch(() => null);
+            techSightings.push(detectTechnologies({ html, headers: visit.headers, runtime }));
             if (isHome) {
               siteHost = finalHost;
               summary.reachable = true;
@@ -259,7 +266,8 @@ export class CrawlerService {
     }
 
     if (pages.length) {
-      summary.technologies = [...new Set(pages.flatMap((p) => p.technologies))];
+      summary.techStack = mergeTechnologies(techSightings);
+      summary.technologies = summary.techStack.map(techLabel);
       const years = pages.map((p) => p.copyrightYear).filter((y): y is number => y !== null);
       summary.copyrightYear = years.length ? Math.max(...years) : null;
       await opts.checkpoint?.();
@@ -344,11 +352,12 @@ export class CrawlerService {
         req = req.redirectedFrom();
         chain.unshift(req!.url());
       }
-      return { ok: true as const, status: response?.status() ?? null, loadMs: Date.now() - started, redirectChain: chain, error: null };
+      const headers = response ? await response.allHeaders().catch(() => ({}) as Record<string, string>) : {};
+      return { ok: true as const, status: response?.status() ?? null, loadMs: Date.now() - started, redirectChain: chain, headers, error: null };
     } catch (e) {
       const known = state.documentErrors.get(url);
       const message = known ?? (e as Error).message.split("\n")[0].slice(0, 300);
-      return { ok: false as const, status: null, loadMs: null, redirectChain: [], error: `Could not load ${url}: ${message}` };
+      return { ok: false as const, status: null, loadMs: null, redirectChain: [], headers: {} as Record<string, string>, error: `Could not load ${url}: ${message}` };
     }
   }
 

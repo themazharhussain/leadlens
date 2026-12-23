@@ -19,10 +19,11 @@ import { Confirm } from "@/components/confirm";
 import { JobProgress } from "@/components/job-progress";
 import { BusinessOutreach } from "@/components/outreach-composer";
 import { ScoreBreakdown } from "@/components/score-breakdown";
+import { TechStack } from "@/components/tech-stack";
 import { EmptyState, ErrorState, LoadingRows, Spinner } from "@/components/states";
 import { StatusSelect } from "@/components/status-select";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useStartAnalysis } from "@/hooks/use-analyse";
@@ -286,6 +287,15 @@ export default function BusinessPage() {
               <CardContent><ScoreBreakdown score={a.leadScore} /></CardContent>
             </Card>
           )}
+          {a?.crawlSummary?.reachable && (a.crawlSummary.techStack?.length || a.crawlSummary.technologies.length) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-[15px] font-bold">Built with</CardTitle>
+                <CardDescription className="text-xs">Detected from the site&apos;s headers, code and running page. Hover for the evidence.</CardDescription>
+              </CardHeader>
+              <CardContent><TechStack summary={a.crawlSummary} className="sm:grid-cols-[6.5rem_1fr]" /></CardContent>
+            </Card>
+          ) : null}
         </aside>
       </div>
 

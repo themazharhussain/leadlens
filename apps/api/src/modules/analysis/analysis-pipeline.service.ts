@@ -73,6 +73,8 @@ export function pageFromRecord(p: WebsitePage, summary: CrawlSummary | null): Cr
       matched: signals.matched ?? [],
     },
     technologies: signals.technologies ?? [],
+    // Per-page detail isn't stored; the site-wide stack lives in the crawl summary.
+    techStack: [],
     copyrightYear: summary?.copyrightYear ?? null,
     outdatedMarkup: signals.outdatedMarkup ?? [],
   };
